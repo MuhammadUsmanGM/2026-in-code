@@ -56,17 +56,36 @@ export function monitor() {
     g.addColorStop(1, "#171617");
     c.fillStyle = g;
     c.fillRect(0, 0, 1024, 560);
-    c.strokeStyle = "#ffb000";
-    c.lineWidth = 12;
-    c.shadowColor = "#fc950069";
-    c.shadowBlur = 17;
-    c.beginPath();
-    c.moveTo(473, 248);
-    c.lineTo(511, 269);
-    c.lineTo(473, 290);
-    c.moveTo(518, 305);
-    c.lineTo(563, 305);
-    c.stroke();
+    c.fillStyle = "#ffffff0e";
+    c.fillRect(0, 0, 1024, 82);
+    ["#ffb000", "#aaa5a1", "#686669"].forEach((color, i) => {
+      c.fillStyle = color;
+      c.beginPath();
+      c.arc(51 + i * 38, 42, 11, 0, Math.PI * 2);
+      c.fill();
+    });
+    c.font = "36px monospace";
+    c.fillStyle = "#c7c4bf";
+    c.textAlign = "center";
+    c.fillText("usman@dev  ~", 512, 55);
+    c.textAlign = "left";
+    c.font = "bold 64px monospace";
+    c.fillStyle = "#ffb000";
+    c.fillText(">", 68, 194);
+    c.fillStyle = "#fff5e7";
+    c.fillText("ls ~/2026", 139, 194);
+    c.font = "50px monospace";
+    ["projects/", "articles/", "notes/", "goals/"].forEach((name, i) => {
+      const x = 74 + (i % 2) * 476,
+        y = 292 + Math.floor(i / 2) * 82;
+      c.fillStyle = "#ffb000";
+      c.fill(new Path2D("M" + x + " " + (y - 37) + " h20 l8 8 h26 v31 h-54 z"));
+      c.fillStyle = "#e4dfda";
+      c.fillText(name, x + 77, y);
+    });
+    c.font = "bold 64px monospace";
+    c.fillStyle = "#ffb000";
+    c.fillText(">_", 68, 485);
   });
 }
 

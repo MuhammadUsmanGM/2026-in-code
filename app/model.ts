@@ -441,6 +441,26 @@ export function makeDesk(dark: boolean, loader: T.TextureLoader) {
   pad.add(hinge);
   box(hinge, cover, [1.36, 0.059, 1.81], [0.66, 0, 0], 0.029);
   box(hinge, amber, [0.073, 0.065, 1.814], [1.089, 0, 0], 0.01);
+  const title = mesh(
+    hinge,
+    new T.PlaneGeometry(0.9, 0.355),
+    new T.MeshBasicMaterial({
+      map: paint(720, 284, (c) => {
+        c.textAlign = "center";
+        c.font = "bold 172px Arial";
+        c.fillStyle = "#ffbb4b";
+        c.fillText("NOTES", 360, 199);
+      }),
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+    }),
+    0.5,
+    0.031,
+    0.685,
+  );
+  title.rotation.x = -pi / 2;
+  title.castShadow = false;
   for (const left of [true, false]) {
     const leaf = mat("#ffffff", 0.92);
     leaf.map = journalPage(left, !left);
@@ -496,7 +516,7 @@ export function makeDesk(dark: boolean, loader: T.TextureLoader) {
   const openedShadow = new T.Group();
   openedShadow.name = "Open shadow";
   pad.add(openedShadow);
-  contact(openedShadow, 2.27, 2.8, -1.31);
+  contact(openedShadow, 1.7, 2.62, -1.24);
   const usb = group("USB stick", -1.97, 2.483, 0.77);
   contact(usb, 0.72, 1.28);
   box(usb, black, [0.259, 0.121, 0.49], [0, 0.065, 0], 0.031);
@@ -649,14 +669,39 @@ export function makeDesk(dark: boolean, loader: T.TextureLoader) {
     [0, 0, 0],
   );
   shadeMesh.material.side = T.DoubleSide;
-  cyl(head, inner, 0.61, 0.021, [0, 0.006, 0]).name = "Lamp diffuser";
+  // A recessed enamel reflector with a rolled edge around the opening.
+  const reflector = turned(
+    head,
+    inner,
+    [
+      [0, 0.47],
+      [0.19, 0.466],
+      [0.32, 0.411],
+      [0.45, 0.319],
+      [0.544, 0.18],
+      [0.59, 0.025],
+      [0.603, 0.005],
+    ],
+    [0, 0, 0],
+  );
+  reflector.name = "Lamp diffuser";
+  reflector.castShadow = false;
+  const rim = mesh(
+    head,
+    new T.TorusGeometry(0.606, 0.016, 12, 80),
+    black,
+    0,
+    0.004,
+    0,
+  );
+  rim.rotation.x = pi / 2;
   cyl(head, black, 0.157, 0.186, [0, 0.587, 0]);
   const bulb = mesh(
     head,
     new T.SphereGeometry(0.144, 36, 20),
-    dark ? new T.MeshBasicMaterial({ color: "#fff7cf" }) : inner,
+    new T.MeshBasicMaterial({ color: dark ? "#fff7cf" : "#fff9e8" }),
     0,
-    0.043,
+    0.062,
     0,
   );
   bulb.castShadow = false;

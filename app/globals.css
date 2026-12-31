@@ -27,7 +27,7 @@ body {
 }
 main {
   position: relative;
-  height: 1664svh;
+  height: 1893svh;
 }
 .hero {
   --reading: max(var(--beyond, 0), var(--lessons, 0), var(--goals, 0));
@@ -121,10 +121,24 @@ h1 {
   font-size: min(10.5vw, 20svh, 172px);
   font-weight: 850;
   line-height: 1.06;
-  letter-spacing: -0.075em;
-  margin: 0.035em 0 0.08em -0.045em;
+  letter-spacing: -0.058em;
+  margin: 0.035em 0 0.13em -0.045em;
+  --side: light-dark(#645548, #9f9180);
+  --cast: light-dark(#5c350f36, #0009);
+  text-shadow:
+    0.004em 0.006em var(--side),
+    0.008em 0.012em var(--side),
+    0.012em 0.018em var(--side),
+    0.016em 0.024em var(--side),
+    0.02em 0.03em var(--side),
+    0.024em 0.036em var(--side),
+    0.028em 0.042em var(--side),
+    0.032em 0.048em var(--side),
+    0.036em 0.054em var(--side),
+    0.04em 0.06em var(--side),
+    0.052em 0.083em 0.04em var(--cast),
+    0.08em 0.13em 0.14em var(--cast);
 }
-h1 span,
 .explore span {
   color: var(--amber);
 }
@@ -155,6 +169,7 @@ h2 {
 .to-beyond,
 .to-lessons,
 .to-goals,
+.to-closing,
 .back,
 .hero:is(
     [data-close],
@@ -164,12 +179,14 @@ h2 {
     [data-keyboard],
     [data-beyond],
     [data-coffee],
-    [data-lamp]
+    [data-lamp],
+    [data-closing]
   )
   .explore[href="#closer"] {
   display: none;
 }
-.hero[data-lamp] .back,
+.hero[data-closing] .back,
+.hero[data-lamp] .to-closing,
 .hero[data-coffee] .to-goals,
 .hero[data-beyond] .to-lessons,
 .hero[data-keyboard] .to-beyond,
@@ -219,6 +236,10 @@ h2 {
   top: 1350svh;
 }
 #goals {
+  position: absolute;
+  top: 1575svh;
+}
+#closing {
   position: absolute;
   bottom: 0;
 }
@@ -280,7 +301,8 @@ h2 {
     [data-keyboard],
     [data-beyond],
     [data-coffee],
-    [data-lamp]
+    [data-lamp],
+    [data-closing]
   )
   .intro {
   visibility: hidden;
@@ -509,6 +531,7 @@ main:has(canvas[data-static]) {
     display: block;
   }
   .explore,
+  #closing,
   #goals,
   #lessons,
   #beyond,
@@ -791,7 +814,7 @@ main:has(canvas[data-static]) {
   opacity: var(--lessons, 0);
 }
 .goals,
-.hero[data-lamp] .back {
+.hero[data-lamp] .to-closing {
   opacity: var(--goals, 0);
 }
 .hero[data-lamp] .goals {
@@ -861,5 +884,118 @@ main:has(canvas[data-static]) {
       var(--paper) max(5%, 50% - 24svh),
       transparent max(16%, 50% - 17svh)
     );
+  }
+}
+
+.closing,
+.hero[data-closing] .back {
+  opacity: var(--closing, 0);
+}
+.hero:not([data-closing]):has(canvas[data-ready]:not([data-static])) .closing {
+  visibility: hidden;
+}
+.hero[data-closing] .closing {
+  pointer-events: auto;
+}
+.closing h2 {
+  font-size: min(5.5vw, 10.5svh, 90px);
+  font-weight: 770;
+  line-height: 1;
+  letter-spacing: -0.068em;
+  margin-bottom: 0.34em;
+}
+.closing h2 span {
+  display: block;
+}
+.closing p {
+  max-width: 34ch;
+}
+.closing ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.2em;
+  margin-top: 0.85em;
+  font-size: clamp(13px, 1.22vw, 20px);
+  font-weight: 620;
+  letter-spacing: -0.035em;
+}
+.closing a {
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+  min-height: 44px;
+}
+.closing a span {
+  color: var(--amber);
+}
+@media (max-aspect-ratio: 6/5) {
+  .closing {
+    top: 13%;
+  }
+  .closing h2 {
+    font-size: min(11vw, 6.3svh, 70px);
+  }
+  .closing h2 span {
+    display: inline-block;
+  }
+  .closing ul {
+    font-size: clamp(13px, 3.65vw, 19px);
+    margin-top: 0.45em;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .closing h2 {
+    font-size: 8.6svh;
+  }
+  .closing ul {
+    margin-top: 0.15em;
+    gap: 0 0.75em;
+  }
+}
+
+/* The plume is pinned to the projected rim. Only the wisps animate at rest. */
+.steam {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  overflow: visible;
+  fill: none;
+  stroke: light-dark(#967960, #f3e8db);
+  stroke-linecap: round;
+  filter: blur(clamp(0.85px, 0.15vw, 2px));
+  mask-image: linear-gradient(transparent, black 44%, black 76%, transparent);
+}
+.steam path {
+  transform-origin: 50% 100%;
+  animation: drift 4.6s ease-in-out infinite;
+}
+.steam path:nth-child(2) {
+  animation-delay: -2.9s;
+  animation-duration: 5.5s;
+}
+.steam path:nth-child(3) {
+  animation-delay: -1.5s;
+}
+@keyframes drift {
+  0% {
+    opacity: 0;
+    transform: translateY(15%) scale(0.72, 0.6) skewX(-4deg);
+  }
+  32% {
+    opacity: 0.42;
+  }
+  60% {
+    opacity: 0.28;
+    transform: translateY(-3%) scale(1, 1.04) skewX(6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-24%) scale(1.25, 1.15) skewX(-6deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .steam path {
+    animation: none;
+    opacity: 0.23;
   }
 }

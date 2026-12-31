@@ -130,6 +130,7 @@ export function mount(canvas: HTMLCanvasElement) {
   const point = new T.Vector3();
   const hero = canvas.closest<HTMLElement>(".hero")!;
   const track = hero.parentElement!;
+  const steam = hero.querySelector<SVGSVGElement>(".steam")!;
   const target = new T.Vector3();
   const offset = new T.Vector3();
   const orbit = new T.Spherical();
@@ -146,7 +147,7 @@ export function mount(canvas: HTMLCanvasElement) {
     const portrait = width / height <= 1.2;
     const goal = reduced.matches
       ? 0
-      : 10.95 *
+      : 12.55 *
         clamp(
           -track.getBoundingClientRect().top /
             Math.max(
@@ -180,15 +181,19 @@ export function mount(canvas: HTMLCanvasElement) {
     const lessons =
       smoothstep(progress, 8.8, 9.2) * (1 - smoothstep(progress, 9.64, 9.96));
     const lamp = smoothstep(progress, 9.64, 10.85);
-    const goals = smoothstep(progress, 10.34, 10.78);
+    const goals =
+      smoothstep(progress, 10.34, 10.78) *
+      (1 - smoothstep(progress, 11.24, 11.58));
+    const pullback = smoothstep(progress, 11.24, 12.43);
+    const closing = smoothstep(progress, 11.99, 12.39);
     // Change the calendar while it is off camera, including on reverse scroll.
     parts.january.visible = progress >= 9.62;
     parts.calendar.visible = !parts.january.visible;
     if (!theme.matches) {
       const glow = smoothstep(progress, 10.34, 10.84);
       parts.light.intensity = glow * 14;
-      parts.diffuser.material.emissive.setHex(0xffa53a);
-      parts.diffuser.material.emissiveIntensity = glow * 1.35;
+      parts.diffuser.material.emissive.setHex(0xffdc9f);
+      parts.diffuser.material.emissiveIntensity = 0.42 + glow * 0.93;
     }
     if (parts.sheet.rotation.z !== turn * (Math.PI + 0.124)) {
       parts.sheet.rotation.z = turn * (Math.PI + 0.124);
@@ -210,9 +215,11 @@ export function mount(canvas: HTMLCanvasElement) {
     const stats =
       smoothstep(progress, 1.85, 2.2) * (1 - smoothstep(progress, 2.68, 2.97));
     parts.terminal.material.color.setScalar(
-      1 - smoothstep(progress, 1.68, 1.84),
+      1 - smoothstep(progress, 1.68, 1.84) + smoothstep(progress, 11.74, 12.1),
     );
-    parts.activity.material.opacity = smoothstep(progress, 1.83, 2.12);
+    parts.activity.material.opacity =
+      smoothstep(progress, 1.83, 2.12) *
+      (1 - smoothstep(progress, 11.49, 11.82));
     parts.activity.visible = parts.activity.material.opacity > 0;
     const open = smoothstep(progress, 0.54, 0.96);
     const clear = smoothstep(progress, 0.27, 0.53);
@@ -245,6 +252,7 @@ export function mount(canvas: HTMLCanvasElement) {
       "--shade",
       String(
         smoothstep(progress, 0.32, 0.75) *
+          (1 - pullback) *
           (1 -
             0.78 *
               Math.sin(
@@ -274,7 +282,9 @@ export function mount(canvas: HTMLCanvasElement) {
     hero.style.setProperty("--lessons", String(lessons));
     hero.toggleAttribute("data-coffee", progress >= 8.67 && progress < 10.16);
     hero.style.setProperty("--goals", String(goals));
-    hero.toggleAttribute("data-lamp", progress >= 10.16);
+    hero.toggleAttribute("data-lamp", progress >= 10.16 && progress < 11.82);
+    hero.style.setProperty("--closing", String(closing));
+    hero.toggleAttribute("data-closing", progress >= 11.99);
     // Time-based easing prevents a long tail of renders on slower devices.
     const easing = 1 - Math.exp(-Math.min(200, now - lastDraw) / 115);
     lastDraw = now;
@@ -360,6 +370,11 @@ export function mount(canvas: HTMLCanvasElement) {
     orbit.phi = lerp(orbit.phi, 1.39, lamp) - 0.18 * arc;
     orbit.radius = lerp(orbit.radius, 6.8, lamp) + 3.45 * arc;
     target.lerp(parts.lamp.localToWorld(point.set(-0.56, 1.33, 0)), lamp);
+    // Rise above the opening angle to include the desk legs and open notebook.
+    orbit.theta = lerp(orbit.theta, -0.385, pullback);
+    orbit.phi = lerp(orbit.phi, Math.PI / 2 - 0.56, pullback);
+    orbit.radius *= Math.pow(13.66 / 6.8, pullback);
+    target.lerp(point.set(0.3, 1.34, 0), pullback);
     camera.position.copy(target).add(offset.setFromSpherical(orbit));
     camera.lookAt(target);
     const endSpan = portrait
@@ -401,12 +416,19 @@ export function mount(canvas: HTMLCanvasElement) {
     const lampSpan = portrait
       ? Math.max(3.95, 7.25 * aspect)
       : Math.max(5.5, 4.38 * aspect);
-    const span = lerp(
+    const lampView = lerp(
       lerp(journalView, mugSpan / 2.04, coffee),
       lampSpan / 6.8,
       lamp,
     );
-    const centerX = lerp(
+    // At this elevated angle the projected desk spans 0.81 by 0.75.
+    const closingSpan = portrait
+      ? Math.max(0.89, 1.98 * aspect)
+      : Math.max(1.47, 0.98 * aspect);
+    const span = lerp(lampView, closingSpan, pullback);
+    const closingX = (portrait ? 0.5 : 0.68) - 0.038 / closingSpan;
+    const closingY = portrait ? 0.51 : 0.53 - (0.19 * aspect) / closingSpan;
+    const lampX = lerp(
       lerp(homeX, portrait ? 0.481 : 0.678, travel),
       portrait ? 0.5 : 0.68,
       screen,
@@ -426,11 +448,13 @@ export function mount(canvas: HTMLCanvasElement) {
       portrait ? 0.716 : 0.49,
       journal,
     );
-    const centerY = lerp(
+    const lampY = lerp(
       lerp(journalY, portrait ? 0.706 : 0.49, coffee),
       portrait ? 0.678 : 0.49,
       lamp,
     );
+    const centerX = lerp(lampX, closingX, pullback);
+    const centerY = lerp(lampY, closingY, pullback);
     camera.fov = T.MathUtils.radToDeg(2 * Math.atan(span / (2 * aspect)));
     camera.setViewOffset(
       width,
@@ -449,6 +473,20 @@ export function mount(canvas: HTMLCanvasElement) {
       : fullResolution;
     if (renderer.getPixelRatio() !== quality) renderer.setPixelRatio(quality);
     renderer.render(scene, camera);
+    // Project two points above the coffee so the steam follows parallax and resizing.
+    const vapor = 1 - smoothstep(progress, 0, 0.28) + pullback;
+    steam.style.display = vapor > 0 ? "block" : "none";
+    if (vapor > 0) {
+      parts.mug.localToWorld(point.set(0, 0.69, 0)).project(camera);
+      const rim = point.y;
+      steam.style.left = ((point.x + 1) * width) / 2 + "px";
+      steam.style.top = ((1 - rim) * height) / 2 + "px";
+      parts.mug.localToWorld(point.set(0, 1.79, 0)).project(camera);
+      const plumeHeight = ((point.y - rim) * height) / 2;
+      steam.style.height = plumeHeight + "px";
+      steam.style.width = plumeHeight / 1.4 + "px";
+      steam.style.opacity = String(vapor);
+    }
     if (!canvas.dataset.ready) canvas.dataset.ready = "true";
     if (progress !== goal || moving) requestDraw();
   }

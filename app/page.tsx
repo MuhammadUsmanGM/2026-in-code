@@ -24,6 +24,12 @@ const projects = [
   ["McpProbe", "MCPProbe", "CLI for testing MCP servers"],
 ];
 
+const profiles = [
+  ["GitHub", "https://github.com/MuhammadUsmanGM"],
+  ["LinkedIn", "https://www.linkedin.com/in/muhammadusmangm/"],
+  ["Portfolio", "https://muhammadusmangm.dev"],
+];
+
 export default function Home() {
   return (
     <main id="overview">
@@ -47,9 +53,7 @@ export default function Home() {
         </header>
         <div className="intro">
           <p>Personal archive</p>
-          <h1>
-            2026<span>.</span>
-          </h1>
+          <h1>2026</h1>
           <h2>
             My first year as a<br />
             professional developer.
@@ -191,21 +195,17 @@ export default function Home() {
           <p>I also took part in the Notion challenge on DEV.</p>
         </section>
         <section className="chapter lessons" aria-labelledby="lessons-title">
-          <time dateTime="2026">Setbacks · 2026</time>
+          <time dateTime="2026">Looking back · 2026</time>
           <h2 id="lessons-title">
             What I learned<span>.</span>
           </h2>
           <p>
-            I was new to Rust, which made FerrumDB my hardest open-source
-            project. Building it taught me the basics as I went.
+            I had a timetable for university and deadlines for client work. I
+            kept waiting for a quieter week to start my own product.
           </p>
           <p>
-            My hackathon agent struggled on everyday laptops. Next time, I’d
-            test on one from the start.
-          </p>
-          <p>
-            Between client work and university, I left my own product for later.
-            I wish I’d started sooner.
+            The biggest lesson I learned this year was to take the commitments
+            I make to myself as seriously as the ones I make to others.
           </p>
         </section>
         <section className="chapter goals" aria-labelledby="goals-title">
@@ -226,6 +226,24 @@ export default function Home() {
             independently.
           </p>
         </section>
+        <footer className="chapter closing" aria-labelledby="closing-title">
+          <h2 id="closing-title">
+            See you in <span>2027.</span>
+          </h2>
+          <p>
+            Thanks for following my first year as a professional developer.
+            Let’s stay in touch.
+          </p>
+          <ul>
+            {profiles.map(([name, url]) => (
+              <li key={name}>
+                <a href={url}>
+                  {name} <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </footer>
         <a className="explore" href="#closer">
           <span>↓</span> Scroll to explore
         </a>
@@ -250,6 +268,9 @@ export default function Home() {
         <a className="explore to-goals" href="#goals">
           <span>↓</span> Goals for 2027
         </a>
+        <a className="explore to-closing" href="#closing">
+          <span>↓</span> Closing note
+        </a>
         <a className="explore back" href="#overview">
           <span>↑</span> Back to overview
         </a>
@@ -262,6 +283,7 @@ export default function Home() {
       <div id="beyond" />
       <div id="lessons" />
       <div id="goals" />
+      <div id="closing" />
     </main>
   );
 }
