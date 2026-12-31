@@ -214,16 +214,15 @@ export default function Home() {
             Goals for 2027<span>.</span>
           </h2>
           <p>
-            In 2026, I built software for clients. In 2027, I want to launch a
-            product of my own.
+            My goal for 2027 is to build and launch a product of my own.
           </p>
           <p>
-            I’ll set aside time each week to build a first version, put it in
-            people’s hands and learn from their feedback.
+            I’ll set aside time for it every week and treat that time as a
+            commitment, just as I do with client work.
           </p>
           <p>
-            I also want to grow my freelance work so I can support myself
-            independently.
+            I’ll start with one problem, build a simple first version and use
+            feedback from early users to decide what to improve.
           </p>
         </section>
         <footer className="chapter closing" aria-labelledby="closing-title">
