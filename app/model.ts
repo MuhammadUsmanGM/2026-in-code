@@ -12,7 +12,7 @@ import {
 type Point = [number, number, number];
 const up = new T.Vector3(0, 1, 0);
 const pi = Math.PI;
-export function makeDesk(dark: boolean) {
+export function makeDesk(dark: boolean, loader: T.TextureLoader) {
   const root = new T.Group();
   function group(name: string, x: number, z: number, yaw = 0) {
     const part = new T.Group();
@@ -297,6 +297,45 @@ export function makeDesk(dark: boolean) {
   );
   lettering.rotation.x = -pi / 2 + Math.atan2(0.008, 0.227);
   lettering.castShadow = false;
+  // Simple Icons 11.15 and the original AngularJS shield from 8.7.
+  const icons = [
+    "python",
+    "react",
+    "nextdotjs",
+    "nodedotjs",
+    "rust",
+    "angularjs",
+  ];
+  const macropad = group("Tech macropad", 0.03, 2.51, -0.035);
+  contact(macropad, 1.82, 1.33);
+  box(macropad, black, [1.27, 0.124, 0.88], [0, 0.066, 0], 0.045);
+  box(macropad, rubber, [1.18, 0.035, 0.795], [0, 0.133, 0], 0.017);
+  const print = new T.PlaneGeometry(0.218, 0.218);
+  icons.forEach((icon, index) => {
+    const x = ((index % 3) - 1) * 0.386;
+    const z = (Math.floor(index / 3) - 0.5) * 0.386;
+    const accent = icon === "python";
+    const body = mesh(macropad, cap, accent ? amber : gray, x, 0.222, z);
+    body.scale.set(1.66, 1.14, 1.66);
+    const map = loader.load(`/stack/${icon}.svg`);
+    map.anisotropy = 4;
+    const logo = mesh(
+      macropad,
+      print,
+      new T.MeshBasicMaterial({
+        map,
+        color: accent ? 0x282526 : 0xfff6e6,
+        transparent: true,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+      x,
+      0.298,
+      z,
+    );
+    logo.rotation.x = -pi / 2;
+    logo.castShadow = logo.receiveShadow = false;
+  });
   const mouse = group("Mouse", 2.24, 1.36, -0.1);
   contact(mouse, 1.13, 1.62);
   const shell = mesh(

@@ -2,9 +2,9 @@ import * as T from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { makeDesk } from "./model";
 
-function studio(dark: boolean) {
+function studio(dark: boolean, loader: T.TextureLoader) {
   const scene = new T.Scene();
-  scene.add(makeDesk(dark));
+  scene.add(makeDesk(dark, loader));
   const fill = new T.HemisphereLight(
     dark ? 0xa6bfff : 0xfff7f2,
     0xc88961,
@@ -103,7 +103,10 @@ export function mount(canvas: HTMLCanvasElement) {
   const theme = matchMedia("(prefers-color-scheme: dark)");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const camera = new T.PerspectiveCamera(30, 1, 0.1, 80);
-  let scene = studio(theme.matches);
+  const loading = new T.LoadingManager();
+  loading.onLoad = requestDraw;
+  const loader = new T.TextureLoader(loading);
+  let scene = studio(theme.matches, loader);
   scene.environment = env.texture;
   let width = 0,
     height = 0,
@@ -303,7 +306,7 @@ export function mount(canvas: HTMLCanvasElement) {
       calendar,
     );
     const keyboardSpan = portrait
-      ? Math.max(4.18, 5.2 * aspect)
+      ? Math.max(4.18, 6.25 * aspect)
       : Math.max(6.65, 3.25 * aspect);
     const span = lerp(calendarView, keyboardSpan / 4.4, keyboard);
     const centerX = lerp(
@@ -321,7 +324,7 @@ export function mount(canvas: HTMLCanvasElement) {
       portrait ? 0.675 : 0.49,
       calendar,
     );
-    const centerY = lerp(calendarY, portrait ? 0.72 : 0.49, keyboard);
+    const centerY = lerp(calendarY, portrait ? 0.655 : 0.422, keyboard);
     camera.fov = T.MathUtils.radToDeg(2 * Math.atan(span / (2 * aspect)));
     camera.setViewOffset(
       width,
@@ -355,7 +358,7 @@ export function mount(canvas: HTMLCanvasElement) {
   }
   function change() {
     release(scene);
-    scene = studio(theme.matches);
+    scene = studio(theme.matches, loader);
     parts = sceneParts(scene);
     scene.environment = env.texture;
     renderer.shadowMap.needsUpdate = true;
@@ -391,6 +394,7 @@ export function mount(canvas: HTMLCanvasElement) {
   renderer.shadowMap.needsUpdate = true;
   resize();
   return () => {
+    loading.onLoad = () => {};
     cancelAnimationFrame(frame);
     observer.disconnect();
     canvas.removeEventListener("webglcontextlost", lost);

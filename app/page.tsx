@@ -127,30 +127,29 @@ export default function Home() {
           </p>
         </section>
         <section className="chapter stack" aria-labelledby="my-stack">
-          <time dateTime="2026">What I learned · 2026</time>
+          <time dateTime="2026">Tools I used · 2026</time>
           <h2 id="my-stack">
             My tech stack<span>.</span>
           </h2>
           <dl>
             <div>
-              <dt>React, Next.js &amp; Node.js</dt>
+              <dt>Python</dt>
               <dd>
-                I got more comfortable building both the frontend and backend of
-                web apps.
+                My first programming language and still one of the languages I
+                use most.
               </dd>
+            </div>
+            <div>
+              <dt>React, Next.js &amp; Node.js</dt>
+              <dd>I built full-stack web apps for clients.</dd>
             </div>
             <div>
               <dt>Rust</dt>
-              <dd>
-                I learned the basics by building FerrumDB, an embedded database.
-              </dd>
+              <dd>I learned the basics by building FerrumDB.</dd>
             </div>
             <div>
               <dt>AngularJS</dt>
-              <dd>
-                I explored how AngularJS organizes an application into modules
-                and controllers.
-              </dd>
+              <dd>I explored modules and controllers.</dd>
             </div>
           </dl>
         </section>
