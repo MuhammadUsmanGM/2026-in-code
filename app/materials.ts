@@ -217,15 +217,19 @@ export function activityScreen() {
   });
 }
 
-// February 2026 starts on Sunday and fills four complete weeks.
-export function februaryPage() {
+export function calendarPage(month: "February" | "January") {
+  const january = month === "January";
+  const year = january ? 2027 : 2026;
+  const firstDay = new Date(Date.UTC(year, january ? 0 : 1, 1)).getUTCDay();
+  const days = january ? 31 : 28;
+  const rows = Math.ceil((firstDay + days) / 7);
   return paint(1200, 980, (c) => {
     c.fillStyle = "#2c2520";
     c.font = "bold 112px Arial";
-    c.fillText("February", 75, 225);
+    c.fillText(month, 75, 225);
     c.textAlign = "right";
     c.font = "bold 78px monospace";
-    c.fillText("2026", 1125, 222);
+    c.fillText(String(year), 1125, 222);
     c.fillStyle = "#df8300";
     c.fillRect(75, 272, 1050, 10);
     c.textAlign = "center";
@@ -235,9 +239,12 @@ export function februaryPage() {
       c.font = "bold 44px monospace";
       c.fillText(["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"][i], x, 377);
       c.fillStyle = i === 0 ? "#ab5200" : "#2c2520";
-      c.font = "60px Arial";
-      for (let row = 0; row < 4; row++)
-        c.fillText(String(1 + i + row * 7), x, 507 + row * 128);
+      c.font = january ? "54px Arial" : "60px Arial";
+      for (let row = 0; row < rows; row++) {
+        const day = 1 + i + row * 7 - firstDay;
+        if (day >= 1 && day <= days)
+          c.fillText(String(day), x, 443 + ((row + 0.5) * 512) / rows);
+      }
     }
   });
 }

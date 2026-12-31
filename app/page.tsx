@@ -208,6 +208,24 @@ export default function Home() {
             I wish I’d started sooner.
           </p>
         </section>
+        <section className="chapter goals" aria-labelledby="goals-title">
+          <time dateTime="2027">Looking ahead</time>
+          <h2 id="goals-title">
+            Goals for 2027<span>.</span>
+          </h2>
+          <p>
+            In 2026, I built software for clients. In 2027, I want to launch a
+            product of my own.
+          </p>
+          <p>
+            I’ll set aside time each week to build a first version, put it in
+            people’s hands and learn from their feedback.
+          </p>
+          <p>
+            I also want to grow my freelance work so I can support myself
+            independently.
+          </p>
+        </section>
         <a className="explore" href="#closer">
           <span>↓</span> Scroll to explore
         </a>
@@ -229,6 +247,9 @@ export default function Home() {
         <a className="explore to-lessons" href="#lessons">
           <span>↓</span> Lessons learned
         </a>
+        <a className="explore to-goals" href="#goals">
+          <span>↓</span> Goals for 2027
+        </a>
         <a className="explore back" href="#overview">
           <span>↑</span> Back to overview
         </a>
@@ -240,6 +261,7 @@ export default function Home() {
       <div id="tech-stack" />
       <div id="beyond" />
       <div id="lessons" />
+      <div id="goals" />
     </main>
   );
 }

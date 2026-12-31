@@ -2,7 +2,7 @@ import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import {
   coffeeSurface,
-  februaryPage,
+  calendarPage,
   activityScreen,
   journalPage,
   monitor,
@@ -541,7 +541,7 @@ export function makeDesk(dark: boolean, loader: T.TextureLoader) {
     cal,
     new T.PlaneGeometry(0.976, 0.797),
     new T.MeshBasicMaterial({
-      map: februaryPage(),
+      map: calendarPage("February"),
       transparent: true,
       depthWrite: false,
       toneMapped: false,
@@ -554,6 +554,13 @@ export function makeDesk(dark: boolean, loader: T.TextureLoader) {
   ink.translateZ(0.024);
   ink.castShadow = false;
   ink.name = "February";
+  const january = ink.clone();
+  january.name = "January";
+  const januaryInk = (ink.material as T.MeshBasicMaterial).clone();
+  januaryInk.map = calendarPage("January");
+  january.material = januaryInk;
+  january.visible = false;
+  cal.add(january);
   box(cal, card, [1, 0.032, 0.597], [0, 0.022, 0]);
   for (let i = 0; i < 11; i++)
     mesh(
@@ -642,7 +649,7 @@ export function makeDesk(dark: boolean, loader: T.TextureLoader) {
     [0, 0, 0],
   );
   shadeMesh.material.side = T.DoubleSide;
-  cyl(head, inner, 0.61, 0.021, [0, 0.006, 0]);
+  cyl(head, inner, 0.61, 0.021, [0, 0.006, 0]).name = "Lamp diffuser";
   cyl(head, black, 0.157, 0.186, [0, 0.587, 0]);
   const bulb = mesh(
     head,

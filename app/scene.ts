@@ -22,6 +22,7 @@ function studio(dark: boolean, loader: T.TextureLoader) {
   edge.position.set(-4, 2, -4);
   scene.add(fill, key, edge);
   const lamp = new T.SpotLight(0xffb154, dark ? 41 : 0, 9, 1.29, 0.82, 2);
+  lamp.name = "Reading light";
   lamp.position.set(3.07, 1.88, -0.26);
   lamp.target.position.set(1.37, 0, 1.12);
   scene.add(lamp, lamp.target);
@@ -78,6 +79,13 @@ function sceneParts(scene: T.Scene) {
     pen: book.getObjectByName("Pen")!,
     cover: book.getObjectByName("Cover")!,
     shadow: book.getObjectByName("Open shadow")!,
+    lamp: scene.getObjectByName("Task lamp")!,
+    light: scene.getObjectByName("Reading light") as T.SpotLight,
+    diffuser: scene.getObjectByName("Lamp diffuser") as T.Mesh<
+      T.CylinderGeometry,
+      T.MeshStandardMaterial
+    >,
+    january: scene.getObjectByName("January")!,
     mug: scene.getObjectByName("Coffee")!,
     keyboard: scene.getObjectByName("Mechanical keyboard")!,
     calendar: scene.getObjectByName("February")!,
@@ -138,7 +146,7 @@ export function mount(canvas: HTMLCanvasElement) {
     const portrait = width / height <= 1.2;
     const goal = reduced.matches
       ? 0
-      : 9.35 *
+      : 10.95 *
         clamp(
           -track.getBoundingClientRect().top /
             Math.max(
@@ -169,7 +177,19 @@ export function mount(canvas: HTMLCanvasElement) {
     const beyond =
       smoothstep(progress, 7.38, 7.79) * (1 - smoothstep(progress, 8.24, 8.52));
     const coffee = smoothstep(progress, 8.24, 9.26);
-    const lessons = smoothstep(progress, 8.8, 9.2);
+    const lessons =
+      smoothstep(progress, 8.8, 9.2) * (1 - smoothstep(progress, 9.64, 9.96));
+    const lamp = smoothstep(progress, 9.64, 10.85);
+    const goals = smoothstep(progress, 10.34, 10.78);
+    // Change the calendar while it is off camera, including on reverse scroll.
+    parts.january.visible = progress >= 9.62;
+    parts.calendar.visible = !parts.january.visible;
+    if (!theme.matches) {
+      const glow = smoothstep(progress, 10.34, 10.84);
+      parts.light.intensity = glow * 14;
+      parts.diffuser.material.emissive.setHex(0xffa53a);
+      parts.diffuser.material.emissiveIntensity = glow * 1.35;
+    }
     if (parts.sheet.rotation.z !== turn * (Math.PI + 0.124)) {
       parts.sheet.rotation.z = turn * (Math.PI + 0.124);
       parts.sheet.position.y = lerp(0.171, 0.249, turn);
@@ -229,7 +249,13 @@ export function mount(canvas: HTMLCanvasElement) {
             0.78 *
               Math.sin(
                 Math.PI *
-                  (screen + drive + calendar + keyboard + journal + coffee),
+                  (screen +
+                    drive +
+                    calendar +
+                    keyboard +
+                    journal +
+                    coffee +
+                    lamp),
               ) **
                 4),
       ),
@@ -246,7 +272,9 @@ export function mount(canvas: HTMLCanvasElement) {
     hero.style.setProperty("--beyond", String(beyond));
     hero.toggleAttribute("data-beyond", progress >= 7.23 && progress < 8.67);
     hero.style.setProperty("--lessons", String(lessons));
-    hero.toggleAttribute("data-coffee", progress >= 8.67);
+    hero.toggleAttribute("data-coffee", progress >= 8.67 && progress < 10.16);
+    hero.style.setProperty("--goals", String(goals));
+    hero.toggleAttribute("data-lamp", progress >= 10.16);
     // Time-based easing prevents a long tail of renders on slower devices.
     const easing = 1 - Math.exp(-Math.min(200, now - lastDraw) / 115);
     lastDraw = now;
@@ -326,6 +354,12 @@ export function mount(canvas: HTMLCanvasElement) {
     orbit.phi = lerp(orbit.phi, 0.97, coffee);
     orbit.radius *= Math.pow(2.04 / 4, coffee);
     target.lerp(parts.mug.localToWorld(point.set(-0.105, 0.38, 0)), coffee);
+    // Pull away from the mug before crossing the full width of the desk.
+    const arc = Math.sin(Math.PI * lamp);
+    orbit.theta = lerp(orbit.theta, -0.34, lamp);
+    orbit.phi = lerp(orbit.phi, 1.39, lamp) - 0.18 * arc;
+    orbit.radius = lerp(orbit.radius, 6.8, lamp) + 3.45 * arc;
+    target.lerp(parts.lamp.localToWorld(point.set(-0.56, 1.33, 0)), lamp);
     camera.position.copy(target).add(offset.setFromSpherical(orbit));
     camera.lookAt(target);
     const endSpan = portrait
@@ -364,7 +398,14 @@ export function mount(canvas: HTMLCanvasElement) {
     const mugSpan = portrait
       ? Math.max(1.6, 3.05 * aspect)
       : Math.max(2.34, 1.68 * aspect);
-    const span = lerp(journalView, mugSpan / 2.04, coffee);
+    const lampSpan = portrait
+      ? Math.max(3.95, 7.25 * aspect)
+      : Math.max(5.5, 4.38 * aspect);
+    const span = lerp(
+      lerp(journalView, mugSpan / 2.04, coffee),
+      lampSpan / 6.8,
+      lamp,
+    );
     const centerX = lerp(
       lerp(homeX, portrait ? 0.481 : 0.678, travel),
       portrait ? 0.5 : 0.68,
@@ -385,7 +426,11 @@ export function mount(canvas: HTMLCanvasElement) {
       portrait ? 0.716 : 0.49,
       journal,
     );
-    const centerY = lerp(journalY, portrait ? 0.706 : 0.49, coffee);
+    const centerY = lerp(
+      lerp(journalY, portrait ? 0.706 : 0.49, coffee),
+      portrait ? 0.678 : 0.49,
+      lamp,
+    );
     camera.fov = T.MathUtils.radToDeg(2 * Math.atan(span / (2 * aspect)));
     camera.setViewOffset(
       width,
