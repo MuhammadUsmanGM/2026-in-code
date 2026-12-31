@@ -71,7 +71,7 @@ export function monitor() {
 }
 
 // The two leaves share paper stock, with a darker wash at the binding.
-export function journalPage(left: boolean) {
+export function journalPage(left: boolean, beyond = false) {
   return paint(900, 1200, (c) => {
     c.fillStyle = "#fff4da";
     c.fillRect(0, 0, 900, 1200);
@@ -96,6 +96,31 @@ export function journalPage(left: boolean) {
     c.lineCap = "round";
     c.lineJoin = "round";
     c.strokeStyle = "#382d25";
+    if (beyond) {
+      c.translate(450, 600);
+      c.rotate(left ? -0.055 : 0.045);
+      c.textAlign = "center";
+      c.fillStyle = "#382d25";
+      c.lineWidth = 13;
+      // A lined manuscript and a pair of code brackets, sketched in ink.
+      c.stroke(
+        new Path2D(
+          left
+            ? "M-119 -348 L60 -348 L122 -286 L122 -60 L-119 -60 Z M60 -348 L60 -286 L122 -286 M-67 -230 L65 -230 M-67 -174 L65 -174 M-67 -120 L12 -120"
+            : "M-80 -295 L-185 -202 L-80 -112 M80 -295 L185 -202 L80 -112",
+        ),
+      );
+      c.strokeStyle = "#e89b0a";
+      c.lineWidth = 21;
+      c.stroke(new Path2D(left ? "M-72 -285 L5 -285" : "M34 -333 L-34 -78"));
+      c.font = "italic bold 108px Georgia,serif";
+      c.fillText(left ? "Articles" : "Hackathons", 0, 141);
+      c.lineWidth = 14;
+      c.stroke(new Path2D("M-202 196 Q-70 178 202 196"));
+      c.font = "bold 52px monospace";
+      c.fillText(left ? "OCT–NOV 2025" : "PIAIC + DEV", 0, 325);
+      return;
+    }
     if (left) {
       // A pencil sketch of the first commit.
       c.translate(450, 600);

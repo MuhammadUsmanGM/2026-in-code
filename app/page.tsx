@@ -1,6 +1,21 @@
 import { calendar, stats } from "./activity";
 import Desk from "./desk";
 
+const articles = [
+  [
+    "Abridge: AI That Writes Doctor's Notes",
+    "https://docs.google.com/document/d/1_WkcBeQ2yeCEJx0_Tff7nf8KmE2y6EXMAVCRfSQEF0k/edit?usp=sharing",
+  ],
+  [
+    "JPMorgan Chase: COIN (Contract Intelligence) Platform",
+    "https://docs.google.com/document/d/1_6Zra3W77-aI_L6IlWoxC6PeQxouzBB8PR1FZXI7B0s/edit?usp=sharing",
+  ],
+  [
+    "The AI ROI Paradox",
+    "https://docs.google.com/document/d/1WuM0ShnLQwMCvqPldl-baE6QnBo2SKQLtgSEJ26SUo0/edit?usp=sharing",
+  ],
+];
+
 const projects = [
   ["code-stick", "code-stick", "Offline AI coding agent on a USB drive"],
   ["portableai", "portable-ai", "Offline chatbot for Windows and macOS"],
@@ -153,6 +168,28 @@ export default function Home() {
             </div>
           </dl>
         </section>
+        <section className="chapter beyond" aria-labelledby="beyond-title">
+          <h2 id="beyond-title">
+            Beyond code<span>.</span>
+          </h2>
+          <h3>Articles · 2025</h3>
+          <ul>
+            {articles.map(([title, href]) => (
+              <li key={href}>
+                <a href={href} target="_blank" rel="noopener noreferrer">
+                  {title}
+                  <span aria-hidden>↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <h3>Hackathons</h3>
+          <p>
+            My PIAIC hackathon agent used Obsidian and Chromium. I built
+            Autonoma so it could run on less powerful computers.
+          </p>
+          <p>I also took part in the Notion challenge on DEV.</p>
+        </section>
         <a className="explore" href="#closer">
           <span>↓</span> Scroll to explore
         </a>
@@ -168,6 +205,9 @@ export default function Home() {
         <a className="explore to-stack" href="#tech-stack">
           <span>↓</span> Tech stack
         </a>
+        <a className="explore to-beyond" href="#beyond">
+          <span>↓</span> Beyond code
+        </a>
         <a className="explore back" href="#overview">
           <span>↑</span> Back to overview
         </a>
@@ -177,6 +217,7 @@ export default function Home() {
       <div id="projects" />
       <div id="freelancing" />
       <div id="tech-stack" />
+      <div id="beyond" />
     </main>
   );
 }

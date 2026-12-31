@@ -27,7 +27,7 @@ body {
 }
 main {
   position: relative;
-  height: 1035svh;
+  height: 1235svh;
 }
 .hero {
   --pad: clamp(24px, 5vw, 100px);
@@ -151,18 +151,21 @@ h2 {
 .to-projects,
 .to-calendar,
 .to-stack,
+.to-beyond,
 .back,
 .hero:is(
     [data-close],
     [data-monitor],
     [data-drive],
     [data-calendar],
-    [data-keyboard]
+    [data-keyboard],
+    [data-beyond]
   )
   .explore[href="#closer"] {
   display: none;
 }
-.hero[data-keyboard] .back,
+.hero[data-beyond] .back,
+.hero[data-keyboard] .to-beyond,
 .hero[data-calendar] .to-stack,
 .hero[data-drive] .to-calendar,
 .hero[data-close] .next,
@@ -197,6 +200,10 @@ h2 {
   top: 750svh;
 }
 #tech-stack {
+  position: absolute;
+  top: 950svh;
+}
+#beyond {
   position: absolute;
   bottom: 0;
 }
@@ -255,7 +262,8 @@ h2 {
     [data-monitor],
     [data-drive],
     [data-calendar],
-    [data-keyboard]
+    [data-keyboard],
+    [data-beyond]
   )
   .intro {
   visibility: hidden;
@@ -275,13 +283,13 @@ h2 {
           transparent
         )
         calc(
-          25% + 11% * var(--stack, 0) + 9% * var(--projects, 0) + 8% *
-            var(--freelance, 0)
+          25% + 9% * var(--beyond, 0) + 11% * var(--stack, 0) + 9% *
+            var(--projects, 0) + 8% * var(--freelance, 0)
         ),
       transparent
         calc(
-          40% + 3% * var(--stack, 0) + 6% * var(--projects, 0) + 4% *
-            var(--freelance, 0)
+          40% + 3% * var(--beyond, 0) + 3% * var(--stack, 0) + 6% *
+            var(--projects, 0) + 4% * var(--freelance, 0)
         )
     ),
     linear-gradient(
@@ -386,13 +394,14 @@ h2 {
     background: linear-gradient(
       var(--paper) 0%
         calc(
-          41% + 13% * var(--stack, 0) + 14% * var(--projects, 0) - 8% *
-            var(--stats, 0)
+          41% + 10% * var(--beyond, 0) + 13% * var(--stack, 0) + 14% *
+            var(--projects, 0) - 8% * var(--stats, 0)
         ),
       transparent
         calc(
-          51% + 9% * var(--stack, 0) - 2% * var(--freelance, 0) + 13% *
-            var(--projects, 0) - 6% * var(--stats, 0)
+          51% + 6% * var(--beyond, 0) + 9% * var(--stack, 0) - 2% *
+            var(--freelance, 0) + 13% * var(--projects, 0) - 6% *
+            var(--stats, 0)
         ),
       transparent 85%,
       var(--paper) 95%
@@ -483,6 +492,7 @@ main:has(canvas[data-static]) {
     display: block;
   }
   .explore,
+  #beyond,
   #tech-stack,
   #freelancing,
   #projects,
@@ -611,7 +621,7 @@ main:has(canvas[data-static]) {
 }
 
 .stack,
-.hero[data-keyboard] .back {
+.hero[data-keyboard] .to-beyond {
   opacity: var(--stack, 0);
 }
 .hero[data-keyboard] .stack {
@@ -672,5 +682,87 @@ main:has(canvas[data-static]) {
   }
   .stack dt {
     font-size: 1.08em;
+  }
+}
+
+.beyond,
+.hero[data-beyond] .back {
+  opacity: var(--beyond, 0);
+}
+.hero:not([data-beyond]):has(canvas[data-ready]:not([data-static])) .beyond {
+  visibility: hidden;
+}
+.hero[data-beyond] .beyond {
+  pointer-events: auto;
+}
+.beyond h3 {
+  font:
+    600 clamp(11px, 0.95vw, 16px) var(--font-geist-mono),
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  margin: 0.95em 0 0.55em;
+}
+.beyond a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  font-weight: 600;
+  padding: 0.6em 0;
+  border-bottom: 1px solid #8885;
+}
+.beyond a span {
+  font-size: 1.15em;
+}
+.beyond p,
+.beyond a {
+  font-size: clamp(14px, min(1.19vw, 2.2svh), 20px);
+  line-height: 1.36;
+  letter-spacing: -0.015em;
+}
+.beyond p + p {
+  display: block;
+  margin-top: 0.5em;
+}
+@media (max-aspect-ratio: 6/5) {
+  .beyond {
+    top: 10%;
+  }
+  .beyond h2 {
+    font-size: min(8vw, 4.6svh);
+    margin-bottom: 0.35em;
+  }
+  .beyond p,
+  .beyond a {
+    font-size: clamp(13px, 1.8svh, 19px);
+  }
+  .beyond a {
+    padding: 0.48em 0;
+  }
+}
+@media (max-height: 680px) {
+  .beyond h3 {
+    margin: 0.6em 0 0.32em;
+  }
+  .beyond a {
+    padding: 0.32em 0;
+  }
+  .beyond p,
+  .beyond a {
+    font-size: 13px;
+    line-height: 1.21;
+  }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  .beyond p,
+  .beyond a {
+    font-size: 12px;
+  }
+  .beyond h2 {
+    margin-bottom: 0.12em;
+  }
+  .beyond a {
+    padding: 0.17em 0;
   }
 }

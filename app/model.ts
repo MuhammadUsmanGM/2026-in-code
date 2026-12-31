@@ -415,7 +415,7 @@ export function makeDesk(dark: boolean, loader: T.TextureLoader) {
   box(hinge, amber, [0.073, 0.065, 1.814], [1.089, 0, 0], 0.01);
   for (const left of [true, false]) {
     const leaf = mat("#ffffff", 0.92);
-    leaf.map = journalPage(left);
+    leaf.map = journalPage(left, !left);
     leaf.emissiveMap = leaf.map;
     leaf.emissive.setScalar(dark ? 0.39 : 0.025);
     const page = mesh(
@@ -429,6 +429,35 @@ export function makeDesk(dark: boolean, loader: T.TextureLoader) {
     page.rotation.x = -pi / 2;
     if (left) page.rotation.y = pi;
     page.castShadow = false;
+  }
+  // The original date is the front of a sheet hinged at the binding.
+  const sheet = new T.Group();
+  sheet.name = "Turning page";
+  sheet.position.set(-0.627, 0.171, 0);
+  pad.add(sheet);
+  const sheetGeometry = new T.PlaneGeometry(1.274, 1.695, 32, 1);
+  for (const reverse of [false, true]) {
+    const texture = journalPage(reverse, reverse);
+    if (reverse) {
+      texture.repeat.x = -1;
+      texture.offset.x = 1;
+    }
+    const face = mesh(
+      sheet,
+      sheetGeometry,
+      new T.MeshStandardMaterial({
+        map: texture,
+        emissiveMap: texture,
+        emissive: dark ? 0xa8a8a8 : 0x2c2c2c,
+        side: reverse ? T.BackSide : T.FrontSide,
+        roughness: 0.92,
+      }),
+      0.637,
+      0,
+      0,
+    );
+    face.rotation.x = -pi / 2;
+    face.castShadow = false;
   }
   const pen = new T.Group();
   pen.name = "Pen";

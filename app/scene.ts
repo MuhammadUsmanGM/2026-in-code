@@ -74,6 +74,7 @@ function sceneParts(scene: T.Scene) {
       T.MeshBasicMaterial
     >,
     book,
+    sheet: book.getObjectByName("Turning page")!,
     pen: book.getObjectByName("Pen")!,
     cover: book.getObjectByName("Cover")!,
     shadow: book.getObjectByName("Open shadow")!,
@@ -136,7 +137,7 @@ export function mount(canvas: HTMLCanvasElement) {
     const portrait = width / height <= 1.2;
     const goal = reduced.matches
       ? 0
-      : 6.55 *
+      : 7.95 *
         clamp(
           -track.getBoundingClientRect().top /
             Math.max(
@@ -160,7 +161,28 @@ export function mount(canvas: HTMLCanvasElement) {
     const freelance =
       smoothstep(progress, 4.65, 5.01) * (1 - smoothstep(progress, 5.44, 5.72));
     const keyboard = smoothstep(progress, 5.44, 6.46);
-    const stack = smoothstep(progress, 6.02, 6.4);
+    const stack =
+      smoothstep(progress, 6.02, 6.4) * (1 - smoothstep(progress, 6.84, 7.12));
+    const journal = smoothstep(progress, 6.84, 7.79);
+    const turn = smoothstep(progress, 7.28, 7.85);
+    const beyond = smoothstep(progress, 7.38, 7.79);
+    if (parts.sheet.rotation.z !== turn * (Math.PI + 0.124)) {
+      parts.sheet.rotation.z = turn * (Math.PI + 0.124);
+      parts.sheet.position.y = lerp(0.171, 0.249, turn);
+      // Curl the sheet across its width, keeping both edges on the hinge plane.
+      const geometry = (parts.sheet.children[0] as T.Mesh<T.PlaneGeometry>)
+        .geometry;
+      const vertices = geometry.attributes.position;
+      const curl = 0.16 * Math.sin(Math.PI * turn);
+      for (let i = 0; i < vertices.count; i++) {
+        vertices.setZ(
+          i,
+          curl * Math.sin(Math.PI * geometry.attributes.uv.getX(i)),
+        );
+      }
+      vertices.needsUpdate = true;
+      geometry.computeVertexNormals();
+    }
     const stats =
       smoothstep(progress, 1.85, 2.2) * (1 - smoothstep(progress, 2.68, 2.97));
     parts.terminal.material.color.setScalar(
@@ -201,7 +223,10 @@ export function mount(canvas: HTMLCanvasElement) {
         smoothstep(progress, 0.32, 0.75) *
           (1 -
             0.78 *
-              Math.sin(Math.PI * (screen + drive + calendar + keyboard)) ** 4),
+              Math.sin(
+                Math.PI * (screen + drive + calendar + keyboard + journal),
+              ) **
+                4),
       ),
     );
     hero.style.setProperty("--stats", String(stats));
@@ -212,7 +237,9 @@ export function mount(canvas: HTMLCanvasElement) {
     hero.style.setProperty("--freelance", String(freelance));
     hero.toggleAttribute("data-calendar", progress >= 4.48 && progress < 5.88);
     hero.style.setProperty("--stack", String(stack));
-    hero.toggleAttribute("data-keyboard", progress >= 5.88);
+    hero.toggleAttribute("data-keyboard", progress >= 5.88 && progress < 7.23);
+    hero.style.setProperty("--beyond", String(beyond));
+    hero.toggleAttribute("data-beyond", progress >= 7.23);
     // Time-based easing prevents a long tail of renders on slower devices.
     const easing = 1 - Math.exp(-Math.min(200, now - lastDraw) / 115);
     lastDraw = now;
@@ -281,6 +308,12 @@ export function mount(canvas: HTMLCanvasElement) {
     orbit.radius =
       lerp(orbit.radius, 4.4, keyboard) + 1.05 * Math.sin(Math.PI * keyboard);
     target.lerp(parts.keyboard.localToWorld(point.set(0, 0.22, 0)), keyboard);
+    // Follow the desk to the left and settle over the notebook spine.
+    orbit.theta = lerp(orbit.theta, -0.04, journal);
+    orbit.phi = lerp(orbit.phi, 0.26, journal);
+    orbit.radius =
+      lerp(orbit.radius, 4, journal) + 0.76 * Math.sin(Math.PI * journal);
+    target.lerp(book.localToWorld(point.set(-0.66, 0.16, 0)), journal);
     camera.position.copy(target).add(offset.setFromSpherical(orbit));
     camera.lookAt(target);
     const endSpan = portrait
@@ -308,7 +341,14 @@ export function mount(canvas: HTMLCanvasElement) {
     const keyboardSpan = portrait
       ? Math.max(4.18, 6.25 * aspect)
       : Math.max(6.65, 3.25 * aspect);
-    const span = lerp(calendarView, keyboardSpan / 4.4, keyboard);
+    const journalSpan = portrait
+      ? Math.max(3.48, 6.38 * aspect)
+      : Math.max(5.43, 3.62 * aspect);
+    const span = lerp(
+      lerp(calendarView, keyboardSpan / 4.4, keyboard),
+      journalSpan / 4,
+      journal,
+    );
     const centerX = lerp(
       lerp(homeX, portrait ? 0.481 : 0.678, travel),
       portrait ? 0.5 : 0.68,
@@ -324,7 +364,11 @@ export function mount(canvas: HTMLCanvasElement) {
       portrait ? 0.675 : 0.49,
       calendar,
     );
-    const centerY = lerp(calendarY, portrait ? 0.655 : 0.422, keyboard);
+    const centerY = lerp(
+      lerp(calendarY, portrait ? 0.655 : 0.422, keyboard),
+      portrait ? 0.716 : 0.49,
+      journal,
+    );
     camera.fov = T.MathUtils.radToDeg(2 * Math.atan(span / (2 * aspect)));
     camera.setViewOffset(
       width,
