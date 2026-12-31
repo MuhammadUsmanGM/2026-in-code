@@ -1,0 +1,193 @@
+import { calendar, colors, stats } from "./activity";
+import * as T from "three";
+
+export function paint(
+  w: number,
+  h: number,
+  draw: (ctx: CanvasRenderingContext2D) => void,
+) {
+  const surface = document.createElement("canvas");
+  surface.width = w;
+  surface.height = h;
+  draw(surface.getContext("2d")!);
+  const texture = new T.CanvasTexture(surface);
+  texture.colorSpace = T.SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+// Layer fine pores and long wavy fibers along the length of the slab.
+export function oak() {
+  let seed = 377;
+  function random() {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  }
+  const map = paint(2048, 1024, (c) => {
+    c.fillStyle = "#ddb68d";
+    c.fillRect(0, 0, 2048, 1024);
+    for (let i = 0; i < 11000; i++) {
+      const y = random() * 1050 - 12;
+      const x = random() * 2900 - 900;
+      c.strokeStyle = random() > 0.45 ? "#734125" : "#fff0d7";
+      c.globalAlpha = random() * 0.32;
+      c.lineWidth = random() ** 5 * 3 + 0.34;
+      c.beginPath();
+      const length = random() * 900 + 30;
+      for (let t = x; t < x + length; t += 15) {
+        const wave =
+          7 * Math.sin(t * 0.004 + y * 0.013) +
+          2 * Math.sin(t * 0.013 + y * 0.03) +
+          Math.sin(t * 0.023 + y * 0.051);
+        c.lineTo(t, y + wave + random() * 0.6);
+      }
+      c.stroke();
+    }
+  });
+  map.wrapS = map.wrapT = T.RepeatWrapping;
+  return map;
+}
+
+export function monitor() {
+  return paint(1024, 560, (c) => {
+    const g = c.createLinearGradient(0, 0, 245, 610);
+    g.addColorStop(0, "#272627");
+    g.addColorStop(0.6, "#101012");
+    g.addColorStop(1, "#171617");
+    c.fillStyle = g;
+    c.fillRect(0, 0, 1024, 560);
+    c.strokeStyle = "#ffb000";
+    c.lineWidth = 12;
+    c.shadowColor = "#fc950069";
+    c.shadowBlur = 17;
+    c.beginPath();
+    c.moveTo(473, 248);
+    c.lineTo(511, 269);
+    c.lineTo(473, 290);
+    c.moveTo(518, 305);
+    c.lineTo(563, 305);
+    c.stroke();
+  });
+}
+
+// The two leaves share paper stock, with a darker wash at the binding.
+export function journalPage(left: boolean) {
+  return paint(900, 1200, (c) => {
+    c.fillStyle = "#fff4da";
+    c.fillRect(0, 0, 900, 1200);
+    c.fillStyle = "#65523a33";
+    for (let y = 52; y < 1160; y += 32)
+      for (let x = 34; x < 880; x += 32) {
+        c.beginPath();
+        c.arc(x, y, 1.65, 0, Math.PI * 2);
+        c.fill();
+      }
+    const crease = c.createLinearGradient(
+      left ? 900 : 0,
+      0,
+      left ? 745 : 155,
+      0,
+    );
+    crease.addColorStop(0, "#492b1399");
+    crease.addColorStop(0.23, "#71431b38");
+    crease.addColorStop(1, "#71381000");
+    c.fillStyle = crease;
+    c.fillRect(0, 0, 900, 1200);
+    c.lineCap = "round";
+    c.lineJoin = "round";
+    c.strokeStyle = "#382d25";
+    if (left) {
+      // A pencil sketch of the first commit.
+      c.translate(450, 600);
+      c.rotate(-0.07);
+      c.lineWidth = 7;
+      c.stroke(
+        new Path2D(
+          "M-197 1 Q-119 -2 -66 0 M63 0 Q130 2 196 -3 M-65 3 C-72 -80 55 -93 64 -3 C71 82 -57 84 -65 3",
+        ),
+      );
+      c.fillStyle = "#f3a61a";
+      c.beginPath();
+      c.arc(0, 0, 39, 0, 2 * Math.PI);
+      c.fill();
+      return;
+    }
+    // Hand-lettered date drawn as ink strokes, independent of device fonts.
+    c.translate(63, 570);
+    c.rotate(-0.055);
+    c.transform(1, 0, -0.14, 1, 0, 0);
+    c.lineWidth = 9;
+    c.stroke(
+      new Path2D(
+        "M65 -102 C21 -68 -7 -7 30 -1 C68 6 76 -25 43 -57 C0 -96 58 -132 66 -99 C70 -76 44 -63 42 -60 " +
+          "M98 -106 Q84 -34 106 -50 L113 -56 M82 -88 L114 -90 M127 -124 L124 -53 Q150 -112 149 -72 Q147 -38 165 -59 " +
+          "M217 -102 L214 1 M195 -92 C231 -142 337 -116 300 -42 Q279 3 206 2 " +
+          "M330 -24 Q384 -53 358 -64 C323 -77 311 26 375 -11 " +
+          "M423 -53 C430 -91 373 -53 393 -11 Q407 11 432 -13 " +
+          "M449 -26 Q499 -50 480 -62 C448 -82 421 20 497 -12 " +
+          "M511 -64 L508 -3 Q531 -88 541 -54 L541 -6 Q568 -92 577 -47 Q570 21 596 -12 " +
+          "M616 -114 L607 -6 C603 -41 655 -101 653 -41 Q649 -4 612 -4 " +
+          "M674 -26 Q726 -46 706 -62 C670 -83 649 19 723 -11 " +
+          "M739 -61 L736 -6 Q745 -67 777 -60",
+      ),
+    );
+    c.translate(215, 179);
+    c.lineWidth = 11;
+    c.stroke(
+      new Path2D(
+        "M0 -88 C15 -149 95 -134 51 -72 L-1 0 L73 -4 M134 -118 C88 -126 63 -2 110 1 C151 5 178 -128 133 -118 M181 -93 C193 -144 259 -133 235 -81 Q224 -51 178 -1 L253 -3 M323 -126 L272 -40 L355 -42 M334 -93 L331 1",
+      ),
+    );
+    c.strokeStyle = "#ed9b09";
+    c.lineWidth = 12;
+    c.stroke(new Path2D("M-49 45 Q114 25 408 42"));
+    c.lineWidth = 4;
+    c.stroke(new Path2D("M-9 55 Q130 35 377 49"));
+  });
+}
+
+export function activityScreen() {
+  return paint(1720, 944, (c) => {
+    const bg = c.createLinearGradient(0, 0, 1720, 944);
+    bg.addColorStop(0, "#262629");
+    bg.addColorStop(1, "#101013");
+    c.fillStyle = bg;
+    c.fillRect(0, 0, 1720, 944);
+    c.fillStyle = "#ffb000";
+    c.font = "bold 68px monospace";
+    c.fillText(">_", 90, 157);
+    c.fillStyle = "#faf5ee";
+    c.font = "bold 68px Arial";
+    c.fillText("@MuhammadUsmanGM", 208, 160);
+    c.textAlign = "right";
+    c.font = "56px monospace";
+    c.fillText("2026", 1630, 158);
+    c.textAlign = "left";
+    c.font = "44px Arial";
+    const months = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+    function cell(x: number, y: number, color: string) {
+      c.fillStyle = color;
+      c.beginPath();
+      c.roundRect(x, y, 24, 24, 5);
+      c.fill();
+    }
+    for (const day of calendar) {
+      if (day.date.endsWith("-01")) {
+        c.fillStyle = "#e1ded9";
+        c.fillText(
+          months[Number(day.date.slice(5, 7)) - 1],
+          94 + day.week * 29,
+          347,
+        );
+      }
+      cell(94 + day.week * 29, 388 + day.row * 29, day.color);
+    }
+    c.fillStyle = "#faf5ee";
+    c.font = "bold 58px Arial";
+    c.fillText(stats.total.toLocaleString("en-US") + " contributions", 94, 797);
+    c.font = "44px Arial";
+    c.fillText("Less", 1188, 794);
+    c.fillText("More", 1524, 794);
+    colors.forEach((color, i) => cell(1308 + i * 38, 766, color));
+  });
+}

@@ -1,0 +1,362 @@
+import * as T from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { makeDesk } from "./model";
+
+function studio(dark: boolean) {
+  const scene = new T.Scene();
+  scene.add(makeDesk(dark));
+  const fill = new T.HemisphereLight(
+    dark ? 0xa6bfff : 0xfff7f2,
+    0xc88961,
+    dark ? 0.19 : 0.59,
+  );
+  const key = new T.DirectionalLight(
+    dark ? 0x9cbaff : 0xfff2dc,
+    dark ? 0.36 : 1.35,
+  );
+  key.position.set(4, 5, 2);
+  const edge = new T.DirectionalLight(
+    dark ? 0xa7c0ff : 0xfff7ee,
+    dark ? 1.34 : 0.84,
+  );
+  edge.position.set(-4, 2, -4);
+  scene.add(fill, key, edge);
+  const lamp = new T.SpotLight(0xffb154, dark ? 41 : 0, 9, 1.29, 0.82, 2);
+  lamp.position.set(3.07, 1.88, -0.26);
+  lamp.target.position.set(1.37, 0, 1.12);
+  scene.add(lamp, lamp.target);
+  if (dark) {
+    const bounce = new T.PointLight(0xffbe7b, 4, 5);
+    bounce.position.set(2.52, 1.58, 0.16);
+    scene.add(bounce);
+  }
+  const shadowLight = dark ? lamp : key;
+  shadowLight.castShadow = true;
+  const resolution = matchMedia("(pointer: coarse)").matches ? 768 : 1536;
+  shadowLight.shadow.mapSize.set(resolution, resolution);
+  shadowLight.shadow.normalBias = 0.009;
+  shadowLight.shadow.bias = -0.00018;
+  shadowLight.shadow.radius = 4;
+  Object.assign(key.shadow.camera, {
+    left: -7,
+    right: 7,
+    top: 6,
+    bottom: -6,
+    far: 20,
+  });
+  scene.environmentIntensity = dark ? 0.24 : 0.28;
+  return scene;
+}
+
+function release(scene: T.Scene) {
+  const textures = new Set<T.Texture>();
+  scene.traverse((obj) => {
+    if (obj instanceof T.Mesh || obj instanceof T.Sprite) {
+      if (obj instanceof T.Mesh) obj.geometry.dispose();
+      if (obj.material.map) textures.add(obj.material.map);
+      obj.material.dispose();
+      if (obj instanceof T.InstancedMesh) obj.dispose();
+    }
+    if (obj instanceof T.Light) obj.dispose();
+  });
+  textures.forEach((t) => t.dispose());
+}
+
+function sceneParts(scene: T.Scene) {
+  const book = scene.getObjectByName("Notebook")!;
+  return {
+    terminal: scene.getObjectByName("Terminal") as T.Mesh<
+      T.PlaneGeometry,
+      T.MeshBasicMaterial
+    >,
+    activity: scene.getObjectByName("Activity") as T.Mesh<
+      T.PlaneGeometry,
+      T.MeshBasicMaterial
+    >,
+    book,
+    pen: book.getObjectByName("Pen")!,
+    cover: book.getObjectByName("Cover")!,
+    shadow: book.getObjectByName("Open shadow")!,
+    usb: scene.getObjectByName("USB stick")!,
+  };
+}
+
+export function mount(canvas: HTMLCanvasElement) {
+  const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
+  if (!context) return;
+  const renderer = new T.WebGLRenderer({
+    canvas,
+    context,
+    antialias: true,
+    alpha: true,
+  });
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  const pmrem = new T.PMREMGenerator(renderer);
+  const room = new RoomEnvironment();
+  const env = pmrem.fromScene(room, 0.035);
+  room.dispose();
+  pmrem.dispose();
+  const theme = matchMedia("(prefers-color-scheme: dark)");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const camera = new T.PerspectiveCamera(30, 1, 0.1, 80);
+  let scene = studio(theme.matches);
+  scene.environment = env.texture;
+  let width = 0,
+    height = 0,
+    frame = 0,
+    px = 0,
+    py = 0,
+    tx = 0,
+    ty = 0;
+  // Fit the tabletop independently of the legs, which extend below the fold.
+  const bounds = new T.Box3().setFromObject(scene.getObjectByName("Desktop")!);
+  const point = new T.Vector3();
+  const hero = canvas.closest<HTMLElement>(".hero")!;
+  const track = hero.parentElement!;
+  const target = new T.Vector3();
+  const offset = new T.Vector3();
+  const orbit = new T.Spherical();
+  const { lerp, smoothstep, clamp } = T.MathUtils;
+  let lastDraw = 0;
+  let progress = -1;
+  let lastPose = -1;
+  let parts = sceneParts(scene);
+  let fullResolution = 1;
+  function draw(now: number) {
+    frame = 0;
+    if (context?.isContextLost()) return;
+    canvas.toggleAttribute("data-static", reduced.matches);
+    const portrait = width / height <= 1.2;
+    const goal = reduced.matches
+      ? 0
+      : 3.75 *
+        clamp(
+          -track.getBoundingClientRect().top /
+            Math.max(
+              1,
+              track.offsetHeight - Math.max(height, window.innerHeight),
+            ),
+          0,
+          1,
+        );
+    const dt = now - lastDraw > 250 ? 16 : Math.min(50, now - lastDraw);
+    if (progress < 0 || reduced.matches || Math.abs(goal - progress) < 0.0005)
+      progress = goal;
+    else progress = lerp(progress, goal, 1 - Math.exp(-dt / 85));
+    const travel = smoothstep(progress, 0, 0.92);
+    // Hold the notebook at the midpoint before rising to face the monitor.
+    const screen = smoothstep(progress, 1.32, 2.29);
+    const drive = smoothstep(progress, 2.68, 3.65);
+    const projects = smoothstep(progress, 3.24, 3.61);
+    const stats =
+      smoothstep(progress, 1.85, 2.2) * (1 - smoothstep(progress, 2.68, 2.97));
+    parts.terminal.material.color.setScalar(
+      1 - smoothstep(progress, 1.68, 1.84),
+    );
+    parts.activity.material.opacity = smoothstep(progress, 1.83, 2.12);
+    parts.activity.visible = parts.activity.material.opacity > 0;
+    const open = smoothstep(progress, 0.54, 0.96);
+    const clear = smoothstep(progress, 0.27, 0.53);
+    const { book, pen, cover, shadow, usb } = parts;
+    usb.position.x = -1.97 + 0.28 * clear;
+    book.position.x = -3.19 + 0.42 * clear;
+    const lift = Math.sin(clear * Math.PI);
+    pen.position.set(
+      -0.55 * clear,
+      0.2 * lift - 0.23 * smoothstep(clear, 0.75, 1),
+      1.14 * clear,
+    );
+    pen.rotation.y = 1.1 * clear;
+    cover.rotation.z = open * (Math.PI + 0.124);
+    shadow.scale.setScalar(Math.max(0.001, smoothstep(open, 0.78, 1)));
+    if (lastPose !== clear + open) renderer.shadowMap.needsUpdate = true;
+    lastPose = clear + open;
+    hero.style.setProperty(
+      "--intro",
+      String(1 - smoothstep(progress, 0.06, 0.32)),
+    );
+    hero.style.setProperty(
+      "--story",
+      String(
+        smoothstep(progress, 0.61, 0.86) *
+          (1 - smoothstep(progress, 1.32, 1.6)),
+      ),
+    );
+    hero.style.setProperty(
+      "--shade",
+      String(
+        smoothstep(progress, 0.32, 0.75) *
+          (1 - 0.78 * Math.sin(Math.PI * (screen + drive)) ** 4),
+      ),
+    );
+    hero.style.setProperty("--stats", String(stats));
+    hero.toggleAttribute("data-close", progress > 0.67 && progress < 1.72);
+    hero.toggleAttribute("data-monitor", progress >= 1.72 && progress < 3.12);
+    hero.style.setProperty("--projects", String(projects));
+    hero.toggleAttribute("data-drive", progress >= 3.12);
+    // Time-based easing prevents a long tail of renders on slower devices.
+    const easing = 1 - Math.exp(-Math.min(200, now - lastDraw) / 115);
+    lastDraw = now;
+    px += (tx - px) * easing;
+    py += (ty - py) * easing;
+    // Establish the original desktop composition before moving toward the spine.
+    offset.set(-5.05 + px * 0.6, 2.48 + py * 0.28, 12.44);
+    target.set(0.3, 1.34, 0);
+    camera.position.copy(target).add(offset);
+    camera.lookAt(target);
+    camera.updateMatrixWorld();
+    // Perspective makes the front corners much wider than the back corners.
+    // Measure all eight corners in camera space as the viewing angle changes.
+    let left = Infinity,
+      right = -Infinity;
+    for (let i = 0; i < 8; i++) {
+      point
+        .set(
+          i & 1 ? bounds.max.x : bounds.min.x,
+          i & 2 ? bounds.max.y : bounds.min.y,
+          i & 4 ? bounds.max.z : bounds.min.z,
+        )
+        .applyMatrix4(camera.matrixWorldInverse);
+      const slope = point.x / -point.z;
+      left = Math.min(left, slope);
+      right = Math.max(right, slope);
+    }
+    const aspect = width / height;
+    const available = portrait ? 0.91 : 0.6;
+    const startSpan = Math.max(
+      (right - left) / available,
+      aspect * (portrait ? 0.89 : 0.61),
+    );
+    const homeX = (portrait ? 0.5 : 0.655) - (left + right) / (2 * startSpan);
+    const homeY = portrait ? clamp(0.43 + aspect * 0.244, 0.54, 0.62) : 0.45;
+    // Interpolate distance logarithmically so the approach slows near the page.
+    orbit.setFromVector3(offset);
+    const distance = orbit.radius;
+    orbit.theta = lerp(orbit.theta, -0.073, travel);
+    orbit.phi = lerp(orbit.phi, 0.29, travel);
+    orbit.radius = distance * Math.pow(4 / distance, travel);
+    target.lerp(point.set(-3.43, 0.16, 1.57), travel);
+    orbit.theta = lerp(orbit.theta, parts.activity.parent!.rotation.y, screen);
+    orbit.phi = lerp(orbit.phi, Math.PI / 2, screen);
+    orbit.radius =
+      lerp(orbit.radius, 5, screen) + Math.sin(Math.PI * screen) * 0.7;
+    target.lerp(parts.activity.getWorldPosition(point), screen);
+    // Tilt down over the keyboard and ease into a close-up of the drive.
+    orbit.theta = lerp(orbit.theta, -0.46, drive);
+    orbit.phi = lerp(orbit.phi, 0.49, drive);
+    orbit.radius *= Math.pow(1.2 / 5, drive);
+    target.lerp(usb.localToWorld(point.set(0, 0.085, 0.105)), drive);
+    camera.position.copy(target).add(offset.setFromSpherical(orbit));
+    camera.lookAt(target);
+    const endSpan = portrait
+      ? Math.max(3.26, 6.1 * aspect)
+      : Math.max(5.2, 3.42 * aspect);
+    const screenSpan = portrait
+      ? Math.max(4.85, 8 * aspect)
+      : Math.max(7.9, 4.05 * aspect);
+    const monitorFovSpan = lerp(
+      lerp(startSpan, endSpan / 4, travel),
+      screenSpan / 5,
+      screen,
+    );
+    const driveSpan = portrait
+      ? Math.max(1.02, 1.68 * aspect)
+      : Math.max(1.52, 0.87 * aspect);
+    const span = lerp(monitorFovSpan, driveSpan / 1.2, drive);
+    const centerX = lerp(
+      lerp(homeX, portrait ? 0.481 : 0.678, travel),
+      portrait ? 0.5 : 0.68,
+      screen,
+    );
+    const monitorY = lerp(
+      lerp(homeY, portrait ? 0.668 : 0.49, travel),
+      portrait ? clamp(0.43 + aspect * 0.28, 0.56, 0.627) : 0.47,
+      screen,
+    );
+    const centerY = lerp(monitorY, portrait ? 0.748 : 0.49, drive);
+    camera.fov = T.MathUtils.radToDeg(2 * Math.atan(span / (2 * aspect)));
+    camera.setViewOffset(
+      width,
+      height,
+      (0.5 - centerX) * width,
+      (0.5 - centerY) * height,
+      width,
+      height,
+    );
+    // Reduce fill cost during camera travel, then restore crisp ink at rest.
+    const moving =
+      Math.abs(progress - goal) > 0.002 ||
+      (travel < 1 && Math.abs(tx - px) + Math.abs(ty - py) > 0.003);
+    const quality = moving
+      ? Math.min(fullResolution, 1.35, 1280 / width)
+      : fullResolution;
+    if (renderer.getPixelRatio() !== quality) renderer.setPixelRatio(quality);
+    renderer.render(scene, camera);
+    if (!canvas.dataset.ready) canvas.dataset.ready = "true";
+    if (progress !== goal || moving) requestDraw();
+  }
+  function requestDraw() {
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+  function resize() {
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    fullResolution = Math.min(Math.max(devicePixelRatio, 1.4), 2, 2500 / width);
+    renderer.setSize(width, height, false);
+    requestDraw();
+  }
+  function change() {
+    release(scene);
+    scene = studio(theme.matches);
+    parts = sceneParts(scene);
+    scene.environment = env.texture;
+    renderer.shadowMap.needsUpdate = true;
+    requestDraw();
+  }
+  function move(e: PointerEvent) {
+    if (e.pointerType !== "mouse" || reduced.matches || progress >= 0.92)
+      return;
+    tx = e.clientX / width - 0.5;
+    ty = e.clientY / height - 0.5;
+    requestDraw();
+  }
+  function reset() {
+    tx = ty = 0;
+    if (reduced.matches) progress = 0;
+    requestDraw();
+  }
+  function lost() {
+    delete canvas.dataset.ready;
+    cancelAnimationFrame(frame);
+    frame = 0;
+  }
+  canvas.addEventListener("webglcontextlost", lost);
+  canvas.addEventListener("webglcontextrestored", change);
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
+  theme.addEventListener("change", change);
+  reduced.addEventListener("change", reset);
+  window.addEventListener("pointermove", move);
+  window.addEventListener("scroll", requestDraw);
+  window.addEventListener("resize", requestDraw);
+  document.addEventListener("pointerleave", reset);
+  renderer.shadowMap.needsUpdate = true;
+  resize();
+  return () => {
+    cancelAnimationFrame(frame);
+    observer.disconnect();
+    canvas.removeEventListener("webglcontextlost", lost);
+    canvas.removeEventListener("webglcontextrestored", change);
+    theme.removeEventListener("change", change);
+    reduced.removeEventListener("change", reset);
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("scroll", requestDraw);
+    window.removeEventListener("resize", requestDraw);
+    document.removeEventListener("pointerleave", reset);
+    release(scene);
+    env.dispose();
+    renderer.dispose();
+  };
+}

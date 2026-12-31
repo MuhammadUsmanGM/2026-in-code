@@ -1,69 +1,133 @@
-import Image from "next/image";
+import { calendar, stats } from "./activity";
+import Desk from "./desk";
+
+const projects = [
+  ["code-stick", "code-stick", "Offline AI coding agent on a USB drive"],
+  ["portableai", "portable-ai", "Offline chatbot for Windows and macOS"],
+  ["autonoma", "Autonoma", "Personal AI assistant for desktop tasks"],
+  ["FerrumDB", "FerrumDB", "Embedded key-value database in Rust"],
+  ["McpProbe", "MCPProbe", "CLI for testing MCP servers"],
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <main id="overview">
+      <section className="hero" aria-label="2026 personal archive">
+        <header>
+          <a className="name" href="https://muhammadusmangm.dev">
+            Muhammad Usman
+          </a>
+          <a href="https://github.com/MuhammadUsmanGM">GitHub ↗</a>
+          <button popoverTarget="links" aria-label="Open links">
+            <span />
+            <span />
+          </button>
+          <nav id="links" popover="auto">
+            <a href="https://muhammadusmangm.dev">Portfolio ↗</a>
+            <a href="https://github.com/MuhammadUsmanGM">GitHub ↗</a>
+            <a href="https://www.linkedin.com/in/muhammadusmangm/">
+              LinkedIn ↗
+            </a>
+          </nav>
+        </header>
+        <div className="intro">
+          <p>Personal archive</p>
+          <h1>
+            2026<span>.</span>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <h2>
+            My first year as a<br />
+            professional developer.
+          </h2>
+        </div>
+        <Desk />
+        <section className="chapter" aria-labelledby="first-commit">
+          <time dateTime="2024-12-08">8th December 2024</time>
+          <h2 id="first-commit">
+            My first commit<span>.</span>
+          </h2>
+          <p>
+            I joined PIAIC, built my first portfolio and pushed my first file to
+            GitHub. I’ve since deleted the repository, but I still remember the
+            date.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+          <p>
+            I spent 2025 learning to code. In 2026, I wanted to work with my
+            first client.
+          </p>
+        </section>
+        <section className="chapter activity" aria-labelledby="github-year">
+          <time dateTime="2026">January – December 2026</time>
+          <h2 id="github-year">
+            My year on GitHub<span>.</span>
+          </h2>
+          <dl>
+            <div>
+              <dt>Contributions</dt>
+              <dd>{stats.total.toLocaleString("en-US")}</dd>
+            </div>
+            <div>
+              <dt>Active days</dt>
+              <dd>{stats.active}</dd>
+            </div>
+            <div>
+              <dt>Longest streak</dt>
+              <dd>{stats.longest} days</dd>
+            </div>
+          </dl>
+          <svg
+            viewBox="0 0 530 70"
+            role="img"
+            aria-label="Daily GitHub contributions in 2026, from January on the left to December on the right"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            {calendar.map((day) => (
+              <rect
+                key={day.date}
+                x={day.week * 10}
+                y={day.row * 10}
+                width="8"
+                height="8"
+                rx="1.5"
+                fill={day.color}
+              >
+                <title>{`${day.date} · ${day.count} contributions`}</title>
+              </rect>
+            ))}
+          </svg>
+        </section>
+        <section className="chapter projects" aria-labelledby="open-source">
+          <time dateTime="2026">Selected projects · 2026</time>
+          <h2 id="open-source">
+            Open source<span>.</span>
+          </h2>
+          <ul>
+            {projects.map(([repo, name, description]) => (
+              <li key={repo}>
+                <a href={`https://github.com/MuhammadUsmanGM/${repo}`}>
+                  <strong>{name}</strong>
+                  <small>{description}</small>
+                  <span aria-hidden>↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <a className="explore" href="#closer">
+          <span>↓</span> Scroll to explore
+        </a>
+        <a className="explore next" href="#activity">
+          <span>↓</span> GitHub activity
+        </a>
+        <a className="explore to-projects" href="#projects">
+          <span>↓</span> Open source projects
+        </a>
+        <a className="explore back" href="#overview">
+          <span>↑</span> Back to overview
+        </a>
+      </section>
+      <div id="closer" />
+      <div id="activity" />
+      <div id="projects" />
+    </main>
   );
 }
