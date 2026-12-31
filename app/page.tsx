@@ -49,7 +49,7 @@ export default function Home() {
           <nav className="desktop-links" aria-label="Profiles">
             <ProfileLinks />
           </nav>
-          <button popoverTarget="links" aria-label="Open links">
+          <button popoverTarget="links" aria-label="Profile links">
             <span />
             <span />
           </button>
