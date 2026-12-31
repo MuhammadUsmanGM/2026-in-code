@@ -78,6 +78,7 @@ function sceneParts(scene: T.Scene) {
     pen: book.getObjectByName("Pen")!,
     cover: book.getObjectByName("Cover")!,
     shadow: book.getObjectByName("Open shadow")!,
+    mug: scene.getObjectByName("Coffee")!,
     keyboard: scene.getObjectByName("Mechanical keyboard")!,
     calendar: scene.getObjectByName("February")!,
     usb: scene.getObjectByName("USB stick")!,
@@ -137,7 +138,7 @@ export function mount(canvas: HTMLCanvasElement) {
     const portrait = width / height <= 1.2;
     const goal = reduced.matches
       ? 0
-      : 7.95 *
+      : 9.35 *
         clamp(
           -track.getBoundingClientRect().top /
             Math.max(
@@ -165,7 +166,10 @@ export function mount(canvas: HTMLCanvasElement) {
       smoothstep(progress, 6.02, 6.4) * (1 - smoothstep(progress, 6.84, 7.12));
     const journal = smoothstep(progress, 6.84, 7.79);
     const turn = smoothstep(progress, 7.28, 7.85);
-    const beyond = smoothstep(progress, 7.38, 7.79);
+    const beyond =
+      smoothstep(progress, 7.38, 7.79) * (1 - smoothstep(progress, 8.24, 8.52));
+    const coffee = smoothstep(progress, 8.24, 9.26);
+    const lessons = smoothstep(progress, 8.8, 9.2);
     if (parts.sheet.rotation.z !== turn * (Math.PI + 0.124)) {
       parts.sheet.rotation.z = turn * (Math.PI + 0.124);
       parts.sheet.position.y = lerp(0.171, 0.249, turn);
@@ -224,7 +228,8 @@ export function mount(canvas: HTMLCanvasElement) {
           (1 -
             0.78 *
               Math.sin(
-                Math.PI * (screen + drive + calendar + keyboard + journal),
+                Math.PI *
+                  (screen + drive + calendar + keyboard + journal + coffee),
               ) **
                 4),
       ),
@@ -239,7 +244,9 @@ export function mount(canvas: HTMLCanvasElement) {
     hero.style.setProperty("--stack", String(stack));
     hero.toggleAttribute("data-keyboard", progress >= 5.88 && progress < 7.23);
     hero.style.setProperty("--beyond", String(beyond));
-    hero.toggleAttribute("data-beyond", progress >= 7.23);
+    hero.toggleAttribute("data-beyond", progress >= 7.23 && progress < 8.67);
+    hero.style.setProperty("--lessons", String(lessons));
+    hero.toggleAttribute("data-coffee", progress >= 8.67);
     // Time-based easing prevents a long tail of renders on slower devices.
     const easing = 1 - Math.exp(-Math.min(200, now - lastDraw) / 115);
     lastDraw = now;
@@ -314,6 +321,11 @@ export function mount(canvas: HTMLCanvasElement) {
     orbit.radius =
       lerp(orbit.radius, 4, journal) + 0.76 * Math.sin(Math.PI * journal);
     target.lerp(book.localToWorld(point.set(-0.66, 0.16, 0)), journal);
+    // Keep the handle in frame while descending from the overhead notebook view.
+    orbit.theta = lerp(orbit.theta, 0.12, coffee);
+    orbit.phi = lerp(orbit.phi, 0.97, coffee);
+    orbit.radius *= Math.pow(2.04 / 4, coffee);
+    target.lerp(parts.mug.localToWorld(point.set(-0.105, 0.38, 0)), coffee);
     camera.position.copy(target).add(offset.setFromSpherical(orbit));
     camera.lookAt(target);
     const endSpan = portrait
@@ -344,11 +356,15 @@ export function mount(canvas: HTMLCanvasElement) {
     const journalSpan = portrait
       ? Math.max(3.48, 6.38 * aspect)
       : Math.max(5.43, 3.62 * aspect);
-    const span = lerp(
+    const journalView = lerp(
       lerp(calendarView, keyboardSpan / 4.4, keyboard),
       journalSpan / 4,
       journal,
     );
+    const mugSpan = portrait
+      ? Math.max(1.6, 3.05 * aspect)
+      : Math.max(2.34, 1.68 * aspect);
+    const span = lerp(journalView, mugSpan / 2.04, coffee);
     const centerX = lerp(
       lerp(homeX, portrait ? 0.481 : 0.678, travel),
       portrait ? 0.5 : 0.68,
@@ -364,11 +380,12 @@ export function mount(canvas: HTMLCanvasElement) {
       portrait ? 0.675 : 0.49,
       calendar,
     );
-    const centerY = lerp(
+    const journalY = lerp(
       lerp(calendarY, portrait ? 0.655 : 0.422, keyboard),
       portrait ? 0.716 : 0.49,
       journal,
     );
+    const centerY = lerp(journalY, portrait ? 0.706 : 0.49, coffee);
     camera.fov = T.MathUtils.radToDeg(2 * Math.atan(span / (2 * aspect)));
     camera.setViewOffset(
       width,

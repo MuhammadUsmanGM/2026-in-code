@@ -190,6 +190,24 @@ export default function Home() {
           </p>
           <p>I also took part in the Notion challenge on DEV.</p>
         </section>
+        <section className="chapter lessons" aria-labelledby="lessons-title">
+          <time dateTime="2026">Setbacks · 2026</time>
+          <h2 id="lessons-title">
+            What I learned<span>.</span>
+          </h2>
+          <p>
+            I was new to Rust, which made FerrumDB my hardest open-source
+            project. Building it taught me the basics as I went.
+          </p>
+          <p>
+            My hackathon agent struggled on everyday laptops. Next time, I’d
+            test on one from the start.
+          </p>
+          <p>
+            Between client work and university, I left my own product for later.
+            I wish I’d started sooner.
+          </p>
+        </section>
         <a className="explore" href="#closer">
           <span>↓</span> Scroll to explore
         </a>
@@ -208,6 +226,9 @@ export default function Home() {
         <a className="explore to-beyond" href="#beyond">
           <span>↓</span> Beyond code
         </a>
+        <a className="explore to-lessons" href="#lessons">
+          <span>↓</span> Lessons learned
+        </a>
         <a className="explore back" href="#overview">
           <span>↑</span> Back to overview
         </a>
@@ -218,6 +239,7 @@ export default function Home() {
       <div id="freelancing" />
       <div id="tech-stack" />
       <div id="beyond" />
+      <div id="lessons" />
     </main>
   );
 }

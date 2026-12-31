@@ -241,3 +241,33 @@ export function februaryPage() {
     }
   });
 }
+
+// A narrow ring of bubbles gathers against the inside of the mug.
+export function coffeeSurface() {
+  return paint(512, 512, (c) => {
+    const liquid = c.createRadialGradient(245, 263, 6, 256, 256, 256);
+    liquid.addColorStop(0, "#28150d");
+    liquid.addColorStop(0.91, "#42200f");
+    liquid.addColorStop(1, "#965326");
+    c.fillStyle = liquid;
+    c.fillRect(0, 0, 512, 512);
+    let seed = 2026;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 440; i++) {
+      const angle = random() * Math.PI * 2;
+      const radius = 242 - random() ** 3 * (14 + 12 * Math.sin(5 * angle));
+      const size = 0.6 + random() ** 4 * 3;
+      c.beginPath();
+      c.arc(
+        256 + Math.cos(angle) * radius,
+        256 + Math.sin(angle) * radius,
+        size,
+        0,
+        2 * Math.PI,
+      );
+      c.lineWidth = 1.65;
+      c.strokeStyle = "#efb97d99";
+      c.stroke();
+    }
+  });
+}

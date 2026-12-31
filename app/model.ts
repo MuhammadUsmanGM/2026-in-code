@@ -1,6 +1,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import {
+  coffeeSurface,
   februaryPage,
   activityScreen,
   journalPage,
@@ -371,7 +372,34 @@ export function makeDesk(dark: boolean, loader: T.TextureLoader) {
     ],
     [0, 0, 0],
   );
-  cyl(mug, mat("#41240e", 0.25), 0.341, 0.015, [0, 0.66, 0]);
+  // Follow the taper of the ceramic wall with a printed terminal prompt.
+  const stamp = mesh(
+    mug,
+    new T.CylinderGeometry(0.383, 0.38, 0.17, 40, 1, true, -0.5, 0.8),
+    new T.MeshStandardMaterial({
+      map: paint(512, 288, (c) => {
+        c.strokeStyle = dark ? "#ffb329" : "#bb5900";
+        c.lineWidth = 35;
+        c.stroke(new Path2D("M65 48 L211 137 L65 221 M251 221 H448"));
+      }),
+      transparent: true,
+      depthWrite: false,
+      roughness: 0.45,
+    }),
+    0,
+    0.391,
+    0,
+  );
+  stamp.castShadow = false;
+  const coffee = mesh(
+    mug,
+    new T.CircleGeometry(0.34, 96),
+    new T.MeshStandardMaterial({ map: coffeeSurface(), roughness: 0.32 }),
+    0,
+    0.6675,
+    0,
+  );
+  coffee.rotation.x = -pi / 2;
   mesh(
     mug,
     new T.TorusGeometry(0.329, 0.009, 8, 72),
@@ -382,7 +410,7 @@ export function makeDesk(dark: boolean, loader: T.TextureLoader) {
   ).rotation.x = pi / 2;
   const handle = mesh(
     mug,
-    new T.TorusGeometry(0.19, 0.05, 20, 50),
+    new T.TorusGeometry(0.19, 0.05, 20, 50, pi + 0.36).rotateZ(pi / 2 - 0.18),
     porcelain,
     -0.397,
     0.394,

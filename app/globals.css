@@ -27,9 +27,10 @@ body {
 }
 main {
   position: relative;
-  height: 1235svh;
+  height: 1435svh;
 }
 .hero {
+  --reading: max(var(--beyond, 0), var(--lessons, 0));
   --pad: clamp(24px, 5vw, 100px);
   position: sticky;
   top: 0;
@@ -152,6 +153,7 @@ h2 {
 .to-calendar,
 .to-stack,
 .to-beyond,
+.to-lessons,
 .back,
 .hero:is(
     [data-close],
@@ -159,12 +161,14 @@ h2 {
     [data-drive],
     [data-calendar],
     [data-keyboard],
-    [data-beyond]
+    [data-beyond],
+    [data-coffee]
   )
   .explore[href="#closer"] {
   display: none;
 }
-.hero[data-beyond] .back,
+.hero[data-coffee] .back,
+.hero[data-beyond] .to-lessons,
 .hero[data-keyboard] .to-beyond,
 .hero[data-calendar] .to-stack,
 .hero[data-drive] .to-calendar,
@@ -204,6 +208,10 @@ h2 {
   top: 950svh;
 }
 #beyond {
+  position: absolute;
+  top: 1150svh;
+}
+#lessons {
   position: absolute;
   bottom: 0;
 }
@@ -263,7 +271,8 @@ h2 {
     [data-drive],
     [data-calendar],
     [data-keyboard],
-    [data-beyond]
+    [data-beyond],
+    [data-coffee]
   )
   .intro {
   visibility: hidden;
@@ -283,12 +292,12 @@ h2 {
           transparent
         )
         calc(
-          25% + 9% * var(--beyond, 0) + 11% * var(--stack, 0) + 9% *
+          25% + 9% * var(--reading, 0) + 11% * var(--stack, 0) + 9% *
             var(--projects, 0) + 8% * var(--freelance, 0)
         ),
       transparent
         calc(
-          40% + 3% * var(--beyond, 0) + 3% * var(--stack, 0) + 6% *
+          40% + 3% * var(--reading, 0) + 3% * var(--stack, 0) + 6% *
             var(--projects, 0) + 4% * var(--freelance, 0)
         )
     ),
@@ -394,12 +403,12 @@ h2 {
     background: linear-gradient(
       var(--paper) 0%
         calc(
-          41% + 10% * var(--beyond, 0) + 13% * var(--stack, 0) + 14% *
+          41% + 10% * var(--reading, 0) + 13% * var(--stack, 0) + 14% *
             var(--projects, 0) - 8% * var(--stats, 0)
         ),
       transparent
         calc(
-          51% + 6% * var(--beyond, 0) + 9% * var(--stack, 0) - 2% *
+          51% + 6% * var(--reading, 0) + 9% * var(--stack, 0) - 2% *
             var(--freelance, 0) + 13% * var(--projects, 0) - 6% *
             var(--stats, 0)
         ),
@@ -492,6 +501,7 @@ main:has(canvas[data-static]) {
     display: block;
   }
   .explore,
+  #lessons,
   #beyond,
   #tech-stack,
   #freelancing,
@@ -686,7 +696,7 @@ main:has(canvas[data-static]) {
 }
 
 .beyond,
-.hero[data-beyond] .back {
+.hero[data-beyond] .to-lessons {
   opacity: var(--beyond, 0);
 }
 .hero:not([data-beyond]):has(canvas[data-ready]:not([data-static])) .beyond {
@@ -764,5 +774,54 @@ main:has(canvas[data-static]) {
   }
   .beyond a {
     padding: 0.17em 0;
+  }
+}
+
+.lessons,
+.hero[data-coffee] .back {
+  opacity: var(--lessons, 0);
+}
+.hero[data-coffee] .lessons {
+  pointer-events: auto;
+}
+.lessons p {
+  font-size: clamp(14px, min(1.2vw, 2.28svh), 21px);
+  line-height: 1.43;
+}
+.lessons p + p {
+  display: block;
+}
+@media (max-aspect-ratio: 6/5) {
+  .lessons {
+    top: 11%;
+  }
+  .lessons time {
+    margin-bottom: 0.68em;
+  }
+  .lessons h2 {
+    font-size: min(8.5vw, 4.5svh);
+    margin-bottom: 0.42em;
+  }
+  .lessons p {
+    font-size: clamp(13px, 1.84svh, 19px);
+    line-height: 1.35;
+  }
+}
+@media (max-height: 650px) {
+  .lessons p {
+    font-size: 13px;
+    line-height: 1.26;
+  }
+  .lessons p + p {
+    margin-top: 0.55em;
+  }
+}
+@media (max-height: 470px) and (orientation: landscape) {
+  .lessons time {
+    display: none;
+  }
+  .lessons p {
+    font-size: 12px;
+    line-height: 1.2;
   }
 }
