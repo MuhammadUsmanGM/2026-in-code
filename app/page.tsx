@@ -30,6 +30,14 @@ const profiles = [
   ["Portfolio", "https://muhammadusmangm.dev"],
 ];
 
+function ProfileLinks() {
+  return profiles.map(([name, url]) => (
+    <a key={url} href={url}>
+      {name} <span aria-hidden="true">↗</span>
+    </a>
+  ));
+}
+
 export default function Home() {
   return (
     <main id="overview">
@@ -38,17 +46,15 @@ export default function Home() {
           <a className="name" href="https://muhammadusmangm.dev">
             Muhammad Usman
           </a>
-          <a href="https://github.com/MuhammadUsmanGM">GitHub ↗</a>
+          <nav className="desktop-links" aria-label="Profiles">
+            <ProfileLinks />
+          </nav>
           <button popoverTarget="links" aria-label="Open links">
             <span />
             <span />
           </button>
-          <nav id="links" popover="auto">
-            <a href="https://muhammadusmangm.dev">Portfolio ↗</a>
-            <a href="https://github.com/MuhammadUsmanGM">GitHub ↗</a>
-            <a href="https://www.linkedin.com/in/muhammadusmangm/">
-              LinkedIn ↗
-            </a>
+          <nav id="links" popover="auto" aria-label="Profiles">
+            <ProfileLinks />
           </nav>
         </header>
         <div className="intro">
@@ -204,8 +210,8 @@ export default function Home() {
             kept waiting for a quieter week to start my own product.
           </p>
           <p>
-            The biggest lesson I learned this year was to take the commitments
-            I make to myself as seriously as the ones I make to others.
+            The biggest lesson I learned this year was to take the commitments I
+            make to myself as seriously as the ones I make to others.
           </p>
         </section>
         <section className="chapter goals" aria-labelledby="goals-title">
@@ -213,9 +219,7 @@ export default function Home() {
           <h2 id="goals-title">
             Goals for 2027<span>.</span>
           </h2>
-          <p>
-            My goal for 2027 is to build and launch a product of my own.
-          </p>
+          <p>My goal for 2027 is to build and launch a product of my own.</p>
           <p>
             I’ll set aside time for it every week and treat that time as a
             commitment, just as I do with client work.

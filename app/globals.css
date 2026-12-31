@@ -67,9 +67,9 @@ header {
 }
 .name:before {
   content: "";
-  width: 0.8em;
-  height: 0.8em;
-  background: var(--amber);
+  width: 1.48em;
+  height: 1.48em;
+  background: url(/keycap.png) center / contain no-repeat;
 }
 button {
   display: grid;
@@ -83,9 +83,27 @@ button span {
   height: 2px;
   background: currentColor;
 }
-nav {
+.desktop-links {
+  display: flex;
+  gap: clamp(1.25rem, 2.2vw, 2.5rem);
+}
+@media (width >= 640px) {
+  header button,
+  #links:popover-open {
+    display: none;
+  }
+}
+@media (width < 640px) {
+  .desktop-links {
+    display: none;
+  }
+  header button {
+    min-width: 44px;
+  }
+}
+#links {
   position: fixed;
-  inset: 10svh var(--pad) auto auto;
+  inset: max(10svh, 48px) var(--pad) auto auto;
   margin: 0;
   background: var(--paper);
   color: inherit;
@@ -96,6 +114,7 @@ nav {
 }
 nav a {
   display: block;
+  min-height: 44px;
   padding: 0.55em 0;
 }
 a:hover,
