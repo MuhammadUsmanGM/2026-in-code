@@ -191,3 +191,28 @@ export function activityScreen() {
     colors.forEach((color, i) => cell(1308 + i * 38, 766, color));
   });
 }
+
+// February 2026 starts on Sunday and fills four complete weeks.
+export function februaryPage() {
+  return paint(1200, 980, (c) => {
+    c.fillStyle = "#2c2520";
+    c.font = "bold 112px Arial";
+    c.fillText("February", 75, 225);
+    c.textAlign = "right";
+    c.font = "bold 78px monospace";
+    c.fillText("2026", 1125, 222);
+    c.fillStyle = "#df8300";
+    c.fillRect(75, 272, 1050, 10);
+    c.textAlign = "center";
+    for (let i = 0; i < 7; i++) {
+      const x = 150 + i * 150;
+      c.fillStyle = "#6a5140";
+      c.font = "bold 44px monospace";
+      c.fillText(["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"][i], x, 377);
+      c.fillStyle = i === 0 ? "#ab5200" : "#2c2520";
+      c.font = "60px Arial";
+      for (let row = 0; row < 4; row++)
+        c.fillText(String(1 + i + row * 7), x, 507 + row * 128);
+    }
+  });
+}

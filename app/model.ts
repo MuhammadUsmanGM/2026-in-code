@@ -1,6 +1,13 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { activityScreen, journalPage, monitor, oak, paint } from "./materials";
+import {
+  februaryPage,
+  activityScreen,
+  journalPage,
+  monitor,
+  oak,
+  paint,
+} from "./materials";
 
 type Point = [number, number, number];
 const up = new T.Vector3(0, 1, 0);
@@ -391,6 +398,23 @@ export function makeDesk(dark: boolean) {
       [0, 0.414, sign * 0.149],
       0.014,
     ).rotation.x = -sign * 0.35;
+  const ink = mesh(
+    cal,
+    new T.PlaneGeometry(0.976, 0.797),
+    new T.MeshBasicMaterial({
+      map: februaryPage(),
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+    }),
+    0,
+    0.414,
+    0.149,
+  );
+  ink.rotation.x = -0.35;
+  ink.translateZ(0.024);
+  ink.castShadow = false;
+  ink.name = "February";
   box(cal, card, [1, 0.032, 0.597], [0, 0.022, 0]);
   for (let i = 0; i < 11; i++)
     mesh(

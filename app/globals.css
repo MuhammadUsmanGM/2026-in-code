@@ -27,7 +27,7 @@ body {
 }
 main {
   position: relative;
-  height: 635svh;
+  height: 835svh;
 }
 .hero {
   --pad: clamp(24px, 5vw, 100px);
@@ -149,11 +149,14 @@ h2 {
 }
 .next,
 .to-projects,
+.to-calendar,
 .back,
-.hero:is([data-close], [data-monitor], [data-drive]) .explore[href="#closer"] {
+.hero:is([data-close], [data-monitor], [data-drive], [data-calendar])
+  .explore[href="#closer"] {
   display: none;
 }
-.hero[data-drive] .back,
+.hero[data-calendar] .back,
+.hero[data-drive] .to-calendar,
 .hero[data-close] .next,
 .hero[data-monitor] .to-projects {
   display: flex;
@@ -178,6 +181,10 @@ h2 {
   top: 354svh;
 }
 #projects {
+  position: absolute;
+  top: 550svh;
+}
+#freelancing {
   position: absolute;
   bottom: 0;
 }
@@ -231,7 +238,7 @@ h2 {
 .intro {
   opacity: var(--intro, 1);
 }
-.hero:is([data-close], [data-monitor], [data-drive]) .intro {
+.hero:is([data-close], [data-monitor], [data-drive], [data-calendar]) .intro {
   visibility: hidden;
 }
 .workspace::after {
@@ -244,8 +251,8 @@ h2 {
       90deg,
       var(--paper) 0%,
       color-mix(in srgb, var(--paper) 97%, transparent)
-        calc(25% + 9% * var(--projects, 0)),
-      transparent calc(40% + 6% * var(--projects, 0))
+        calc(25% + 9% * var(--projects, 0) + 8% * var(--freelance, 0)),
+      transparent calc(40% + 6% * var(--projects, 0) + 4% * var(--freelance, 0))
     ),
     linear-gradient(
       180deg,
@@ -349,7 +356,11 @@ h2 {
     background: linear-gradient(
       var(--paper) 0%
         calc(41% + 14% * var(--projects, 0) - 8% * var(--stats, 0)),
-      transparent calc(51% + 13% * var(--projects, 0) - 6% * var(--stats, 0)),
+      transparent
+        calc(
+          51% - 2% * var(--freelance, 0) + 13% * var(--projects, 0) - 6% *
+            var(--stats, 0)
+        ),
       transparent 85%,
       var(--paper) 95%
     );
@@ -439,6 +450,7 @@ main:has(canvas[data-static]) {
     display: block;
   }
   .explore,
+  #freelancing,
   #projects,
   #activity,
   #closer {
@@ -469,7 +481,7 @@ main:has(canvas[data-static]) {
 }
 
 .projects,
-.hero[data-drive] .back {
+.hero[data-drive] .to-calendar {
   opacity: var(--projects, 0);
 }
 .hero:not([data-drive]):has(canvas[data-ready]:not([data-static])) .projects {
@@ -544,5 +556,22 @@ main:has(canvas[data-static]) {
   .projects a {
     padding: 0.5svh 0;
     font-size: 14px;
+  }
+}
+
+.freelance,
+.hero[data-calendar] .back {
+  opacity: var(--freelance, 0);
+}
+.hero[data-calendar] .freelance {
+  pointer-events: auto;
+}
+@media (max-aspect-ratio: 6/5) {
+  .freelance {
+    top: 11%;
+  }
+  .freelance p {
+    font-size: clamp(13px, 1.87svh, 19px);
+    line-height: 1.34;
   }
 }

@@ -112,6 +112,20 @@ export default function Home() {
             ))}
           </ul>
         </section>
+        <section className="chapter freelance" aria-labelledby="client-work">
+          <time dateTime="2026-02">February 2026</time>
+          <h2 id="client-work">
+            My first client<span>.</span>
+          </h2>
+          <p>
+            My first freelance client reached out on LinkedIn. I handled the
+            frontend, backend and payment integration for my first paid project.
+          </p>
+          <p>
+            By the end of 2026, I was working on two ongoing client projects
+            while studying software engineering.
+          </p>
+        </section>
         <a className="explore" href="#closer">
           <span>↓</span> Scroll to explore
         </a>
@@ -121,6 +135,9 @@ export default function Home() {
         <a className="explore to-projects" href="#projects">
           <span>↓</span> Open source projects
         </a>
+        <a className="explore to-calendar" href="#freelancing">
+          <span>↓</span> Freelancing
+        </a>
         <a className="explore back" href="#overview">
           <span>↑</span> Back to overview
         </a>
@@ -128,6 +145,7 @@ export default function Home() {
       <div id="closer" />
       <div id="activity" />
       <div id="projects" />
+      <div id="freelancing" />
     </main>
   );
 }

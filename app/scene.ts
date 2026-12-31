@@ -77,6 +77,7 @@ function sceneParts(scene: T.Scene) {
     pen: book.getObjectByName("Pen")!,
     cover: book.getObjectByName("Cover")!,
     shadow: book.getObjectByName("Open shadow")!,
+    calendar: scene.getObjectByName("February")!,
     usb: scene.getObjectByName("USB stick")!,
   };
 }
@@ -131,7 +132,7 @@ export function mount(canvas: HTMLCanvasElement) {
     const portrait = width / height <= 1.2;
     const goal = reduced.matches
       ? 0
-      : 3.75 *
+      : 5.15 *
         clamp(
           -track.getBoundingClientRect().top /
             Math.max(
@@ -149,7 +150,10 @@ export function mount(canvas: HTMLCanvasElement) {
     // Hold the notebook at the midpoint before rising to face the monitor.
     const screen = smoothstep(progress, 1.32, 2.29);
     const drive = smoothstep(progress, 2.68, 3.65);
-    const projects = smoothstep(progress, 3.24, 3.61);
+    const projects =
+      smoothstep(progress, 3.24, 3.61) * (1 - smoothstep(progress, 4.04, 4.32));
+    const calendar = smoothstep(progress, 4.04, 5.06);
+    const freelance = smoothstep(progress, 4.65, 5.01);
     const stats =
       smoothstep(progress, 1.85, 2.2) * (1 - smoothstep(progress, 2.68, 2.97));
     parts.terminal.material.color.setScalar(
@@ -188,14 +192,16 @@ export function mount(canvas: HTMLCanvasElement) {
       "--shade",
       String(
         smoothstep(progress, 0.32, 0.75) *
-          (1 - 0.78 * Math.sin(Math.PI * (screen + drive)) ** 4),
+          (1 - 0.78 * Math.sin(Math.PI * (screen + drive + calendar)) ** 4),
       ),
     );
     hero.style.setProperty("--stats", String(stats));
     hero.toggleAttribute("data-close", progress > 0.67 && progress < 1.72);
     hero.toggleAttribute("data-monitor", progress >= 1.72 && progress < 3.12);
     hero.style.setProperty("--projects", String(projects));
-    hero.toggleAttribute("data-drive", progress >= 3.12);
+    hero.toggleAttribute("data-drive", progress >= 3.12 && progress < 4.48);
+    hero.style.setProperty("--freelance", String(freelance));
+    hero.toggleAttribute("data-calendar", progress >= 4.48);
     // Time-based easing prevents a long tail of renders on slower devices.
     const easing = 1 - Math.exp(-Math.min(200, now - lastDraw) / 115);
     lastDraw = now;
@@ -248,6 +254,16 @@ export function mount(canvas: HTMLCanvasElement) {
     orbit.phi = lerp(orbit.phi, 0.49, drive);
     orbit.radius *= Math.pow(1.2 / 5, drive);
     target.lerp(usb.localToWorld(point.set(0, 0.085, 0.105)), drive);
+    // Rise over the keyboard before closing in on the angled calendar page.
+    orbit.theta = lerp(
+      orbit.theta,
+      parts.calendar.parent!.rotation.y + 0.09,
+      calendar,
+    );
+    orbit.phi = lerp(orbit.phi, Math.PI / 2 - 0.41, calendar);
+    orbit.radius =
+      lerp(orbit.radius, 2.4, calendar) + 2.1 * Math.sin(Math.PI * calendar);
+    target.lerp(parts.calendar.getWorldPosition(point), calendar);
     camera.position.copy(target).add(offset.setFromSpherical(orbit));
     camera.lookAt(target);
     const endSpan = portrait
@@ -264,7 +280,14 @@ export function mount(canvas: HTMLCanvasElement) {
     const driveSpan = portrait
       ? Math.max(1.02, 1.68 * aspect)
       : Math.max(1.52, 0.87 * aspect);
-    const span = lerp(monitorFovSpan, driveSpan / 1.2, drive);
+    const calendarSpan = portrait
+      ? Math.max(1.42, 2.55 * aspect)
+      : Math.max(2.02, 1.52 * aspect);
+    const span = lerp(
+      lerp(monitorFovSpan, driveSpan / 1.2, drive),
+      calendarSpan / 2.4,
+      calendar,
+    );
     const centerX = lerp(
       lerp(homeX, portrait ? 0.481 : 0.678, travel),
       portrait ? 0.5 : 0.68,
@@ -275,7 +298,11 @@ export function mount(canvas: HTMLCanvasElement) {
       portrait ? clamp(0.43 + aspect * 0.28, 0.56, 0.627) : 0.47,
       screen,
     );
-    const centerY = lerp(monitorY, portrait ? 0.748 : 0.49, drive);
+    const centerY = lerp(
+      lerp(monitorY, portrait ? 0.748 : 0.49, drive),
+      portrait ? 0.675 : 0.49,
+      calendar,
+    );
     camera.fov = T.MathUtils.radToDeg(2 * Math.atan(span / (2 * aspect)));
     camera.setViewOffset(
       width,
