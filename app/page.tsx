@@ -126,6 +126,34 @@ export default function Home() {
             while studying software engineering.
           </p>
         </section>
+        <section className="chapter stack" aria-labelledby="my-stack">
+          <time dateTime="2026">What I learned · 2026</time>
+          <h2 id="my-stack">
+            My tech stack<span>.</span>
+          </h2>
+          <dl>
+            <div>
+              <dt>React, Next.js &amp; Node.js</dt>
+              <dd>
+                I got more comfortable building both the frontend and backend of
+                web apps.
+              </dd>
+            </div>
+            <div>
+              <dt>Rust</dt>
+              <dd>
+                I learned the basics by building FerrumDB, an embedded database.
+              </dd>
+            </div>
+            <div>
+              <dt>AngularJS</dt>
+              <dd>
+                I explored how AngularJS organizes an application into modules
+                and controllers.
+              </dd>
+            </div>
+          </dl>
+        </section>
         <a className="explore" href="#closer">
           <span>↓</span> Scroll to explore
         </a>
@@ -138,6 +166,9 @@ export default function Home() {
         <a className="explore to-calendar" href="#freelancing">
           <span>↓</span> Freelancing
         </a>
+        <a className="explore to-stack" href="#tech-stack">
+          <span>↓</span> Tech stack
+        </a>
         <a className="explore back" href="#overview">
           <span>↑</span> Back to overview
         </a>
@@ -146,6 +177,7 @@ export default function Home() {
       <div id="activity" />
       <div id="projects" />
       <div id="freelancing" />
+      <div id="tech-stack" />
     </main>
   );
 }

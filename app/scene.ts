@@ -77,6 +77,7 @@ function sceneParts(scene: T.Scene) {
     pen: book.getObjectByName("Pen")!,
     cover: book.getObjectByName("Cover")!,
     shadow: book.getObjectByName("Open shadow")!,
+    keyboard: scene.getObjectByName("Mechanical keyboard")!,
     calendar: scene.getObjectByName("February")!,
     usb: scene.getObjectByName("USB stick")!,
   };
@@ -132,7 +133,7 @@ export function mount(canvas: HTMLCanvasElement) {
     const portrait = width / height <= 1.2;
     const goal = reduced.matches
       ? 0
-      : 5.15 *
+      : 6.55 *
         clamp(
           -track.getBoundingClientRect().top /
             Math.max(
@@ -153,7 +154,10 @@ export function mount(canvas: HTMLCanvasElement) {
     const projects =
       smoothstep(progress, 3.24, 3.61) * (1 - smoothstep(progress, 4.04, 4.32));
     const calendar = smoothstep(progress, 4.04, 5.06);
-    const freelance = smoothstep(progress, 4.65, 5.01);
+    const freelance =
+      smoothstep(progress, 4.65, 5.01) * (1 - smoothstep(progress, 5.44, 5.72));
+    const keyboard = smoothstep(progress, 5.44, 6.46);
+    const stack = smoothstep(progress, 6.02, 6.4);
     const stats =
       smoothstep(progress, 1.85, 2.2) * (1 - smoothstep(progress, 2.68, 2.97));
     parts.terminal.material.color.setScalar(
@@ -192,7 +196,9 @@ export function mount(canvas: HTMLCanvasElement) {
       "--shade",
       String(
         smoothstep(progress, 0.32, 0.75) *
-          (1 - 0.78 * Math.sin(Math.PI * (screen + drive + calendar)) ** 4),
+          (1 -
+            0.78 *
+              Math.sin(Math.PI * (screen + drive + calendar + keyboard)) ** 4),
       ),
     );
     hero.style.setProperty("--stats", String(stats));
@@ -201,7 +207,9 @@ export function mount(canvas: HTMLCanvasElement) {
     hero.style.setProperty("--projects", String(projects));
     hero.toggleAttribute("data-drive", progress >= 3.12 && progress < 4.48);
     hero.style.setProperty("--freelance", String(freelance));
-    hero.toggleAttribute("data-calendar", progress >= 4.48);
+    hero.toggleAttribute("data-calendar", progress >= 4.48 && progress < 5.88);
+    hero.style.setProperty("--stack", String(stack));
+    hero.toggleAttribute("data-keyboard", progress >= 5.88);
     // Time-based easing prevents a long tail of renders on slower devices.
     const easing = 1 - Math.exp(-Math.min(200, now - lastDraw) / 115);
     lastDraw = now;
@@ -264,6 +272,12 @@ export function mount(canvas: HTMLCanvasElement) {
     orbit.radius =
       lerp(orbit.radius, 2.4, calendar) + 2.1 * Math.sin(Math.PI * calendar);
     target.lerp(parts.calendar.getWorldPosition(point), calendar);
+    // Pull back from the binding, then tilt down to frame all five rows.
+    orbit.theta = lerp(orbit.theta, -0.105, keyboard);
+    orbit.phi = lerp(orbit.phi, 0.36, keyboard);
+    orbit.radius =
+      lerp(orbit.radius, 4.4, keyboard) + 1.05 * Math.sin(Math.PI * keyboard);
+    target.lerp(parts.keyboard.localToWorld(point.set(0, 0.22, 0)), keyboard);
     camera.position.copy(target).add(offset.setFromSpherical(orbit));
     camera.lookAt(target);
     const endSpan = portrait
@@ -283,11 +297,15 @@ export function mount(canvas: HTMLCanvasElement) {
     const calendarSpan = portrait
       ? Math.max(1.42, 2.55 * aspect)
       : Math.max(2.02, 1.52 * aspect);
-    const span = lerp(
+    const calendarView = lerp(
       lerp(monitorFovSpan, driveSpan / 1.2, drive),
       calendarSpan / 2.4,
       calendar,
     );
+    const keyboardSpan = portrait
+      ? Math.max(4.18, 5.2 * aspect)
+      : Math.max(6.65, 3.25 * aspect);
+    const span = lerp(calendarView, keyboardSpan / 4.4, keyboard);
     const centerX = lerp(
       lerp(homeX, portrait ? 0.481 : 0.678, travel),
       portrait ? 0.5 : 0.68,
@@ -298,11 +316,12 @@ export function mount(canvas: HTMLCanvasElement) {
       portrait ? clamp(0.43 + aspect * 0.28, 0.56, 0.627) : 0.47,
       screen,
     );
-    const centerY = lerp(
+    const calendarY = lerp(
       lerp(monitorY, portrait ? 0.748 : 0.49, drive),
       portrait ? 0.675 : 0.49,
       calendar,
     );
+    const centerY = lerp(calendarY, portrait ? 0.72 : 0.49, keyboard);
     camera.fov = T.MathUtils.radToDeg(2 * Math.atan(span / (2 * aspect)));
     camera.setViewOffset(
       width,

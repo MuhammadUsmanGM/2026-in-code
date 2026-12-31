@@ -27,7 +27,7 @@ body {
 }
 main {
   position: relative;
-  height: 835svh;
+  height: 1035svh;
 }
 .hero {
   --pad: clamp(24px, 5vw, 100px);
@@ -150,12 +150,20 @@ h2 {
 .next,
 .to-projects,
 .to-calendar,
+.to-stack,
 .back,
-.hero:is([data-close], [data-monitor], [data-drive], [data-calendar])
+.hero:is(
+    [data-close],
+    [data-monitor],
+    [data-drive],
+    [data-calendar],
+    [data-keyboard]
+  )
   .explore[href="#closer"] {
   display: none;
 }
-.hero[data-calendar] .back,
+.hero[data-keyboard] .back,
+.hero[data-calendar] .to-stack,
 .hero[data-drive] .to-calendar,
 .hero[data-close] .next,
 .hero[data-monitor] .to-projects {
@@ -185,6 +193,10 @@ h2 {
   top: 550svh;
 }
 #freelancing {
+  position: absolute;
+  top: 750svh;
+}
+#tech-stack {
   position: absolute;
   bottom: 0;
 }
@@ -238,7 +250,14 @@ h2 {
 .intro {
   opacity: var(--intro, 1);
 }
-.hero:is([data-close], [data-monitor], [data-drive], [data-calendar]) .intro {
+.hero:is(
+    [data-close],
+    [data-monitor],
+    [data-drive],
+    [data-calendar],
+    [data-keyboard]
+  )
+  .intro {
   visibility: hidden;
 }
 .workspace::after {
@@ -250,9 +269,20 @@ h2 {
     linear-gradient(
       90deg,
       var(--paper) 0%,
-      color-mix(in srgb, var(--paper) 97%, transparent)
-        calc(25% + 9% * var(--projects, 0) + 8% * var(--freelance, 0)),
-      transparent calc(40% + 6% * var(--projects, 0) + 4% * var(--freelance, 0))
+      color-mix(
+          in srgb,
+          var(--paper) calc(97% + 3% * var(--stack, 0)),
+          transparent
+        )
+        calc(
+          25% + 11% * var(--stack, 0) + 9% * var(--projects, 0) + 8% *
+            var(--freelance, 0)
+        ),
+      transparent
+        calc(
+          40% + 3% * var(--stack, 0) + 6% * var(--projects, 0) + 4% *
+            var(--freelance, 0)
+        )
     ),
     linear-gradient(
       180deg,
@@ -355,11 +385,14 @@ h2 {
   .workspace::after {
     background: linear-gradient(
       var(--paper) 0%
-        calc(41% + 14% * var(--projects, 0) - 8% * var(--stats, 0)),
+        calc(
+          41% + 13% * var(--stack, 0) + 14% * var(--projects, 0) - 8% *
+            var(--stats, 0)
+        ),
       transparent
         calc(
-          51% - 2% * var(--freelance, 0) + 13% * var(--projects, 0) - 6% *
-            var(--stats, 0)
+          51% + 9% * var(--stack, 0) - 2% * var(--freelance, 0) + 13% *
+            var(--projects, 0) - 6% * var(--stats, 0)
         ),
       transparent 85%,
       var(--paper) 95%
@@ -450,6 +483,7 @@ main:has(canvas[data-static]) {
     display: block;
   }
   .explore,
+  #tech-stack,
   #freelancing,
   #projects,
   #activity,
@@ -560,7 +594,7 @@ main:has(canvas[data-static]) {
 }
 
 .freelance,
-.hero[data-calendar] .back {
+.hero[data-calendar] .to-stack {
   opacity: var(--freelance, 0);
 }
 .hero[data-calendar] .freelance {
@@ -573,5 +607,70 @@ main:has(canvas[data-static]) {
   .freelance p {
     font-size: clamp(13px, 1.87svh, 19px);
     line-height: 1.34;
+  }
+}
+
+.stack,
+.hero[data-keyboard] .back {
+  opacity: var(--stack, 0);
+}
+.hero[data-keyboard] .stack {
+  pointer-events: auto;
+}
+.stack dl {
+  font-size: clamp(14px, min(1.18vw, 2.18svh), 20px);
+  line-height: 1.38;
+  letter-spacing: -0.015em;
+}
+.stack dl div {
+  border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  padding: 1.25svh 0;
+}
+.stack dt {
+  font-size: 1.16em;
+  font-weight: 660;
+  letter-spacing: -0.035em;
+  margin-bottom: 0.2em;
+}
+@media (max-aspect-ratio: 6/5) {
+  .stack {
+    top: 11%;
+  }
+  .stack time {
+    margin-bottom: 0.65em;
+  }
+  .stack h2 {
+    font-size: min(8.5vw, 4.5svh);
+    margin-bottom: 0.4em;
+  }
+  .stack dl {
+    font-size: clamp(13px, 1.8svh, 19px);
+    line-height: 1.28;
+  }
+  .stack dl div {
+    padding: 0.72svh 0;
+  }
+}
+@media (max-height: 640px) {
+  .stack dl {
+    font-size: 13px;
+    line-height: 1.22;
+  }
+  .stack dl div {
+    padding: 0.58svh 0;
+  }
+  .stack dt {
+    margin-bottom: 0.08em;
+  }
+}
+@media (max-height: 470px) and (orientation: landscape) {
+  .stack time {
+    display: none;
+  }
+  .stack dl {
+    font-size: 12px;
+  }
+  .stack dt {
+    font-size: 1.08em;
   }
 }

@@ -254,6 +254,49 @@ export function makeDesk(dark: boolean) {
       x += width * unit;
     });
   });
+  // One transparent sheet follows the stepped key tops, keeping the lettering
+  // in a single draw call. Use the same widths as the instanced caps.
+  const labels = [
+    ["Esc", ..."1234567890-=", "⌫", "Del"],
+    ["Tab", ..."QWERTYUIOP[]", "\\"],
+    ["Caps", ..."ASDFGHJKL;'", "Enter"],
+    ["Shift", ..."ZXCVBNM,./", "Shift"],
+    ["Ctrl", "⌘", "Alt", "< 2026 />", "Alt", "Fn", "≡", "Ctrl"],
+  ];
+  const legends = paint(1800, 600, (c) => {
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    rows.forEach((row, j) => {
+      let left = 0;
+      row.forEach((width, k) => {
+        const label = labels[j][k];
+        c.fillStyle =
+          (width === 1 && k > 0 && k < row.length - 1) ||
+          width > 4 ||
+          (!j && !k)
+            ? "#262326"
+            : "#faf5ee";
+        c.font = label.length === 1 ? "bold 46px Arial" : "bold 32px monospace";
+        c.fillText(label, (left + width / 2) * 120, 60 + j * 120, width * 86);
+        left += width;
+      });
+    });
+  });
+  const lettering = mesh(
+    keys,
+    new T.PlaneGeometry(15 * unit, 5 * Math.hypot(0.227, 0.008)),
+    new T.MeshBasicMaterial({
+      map: legends,
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false,
+    }),
+    0,
+    0.298,
+    0,
+  );
+  lettering.rotation.x = -pi / 2 + Math.atan2(0.008, 0.227);
+  lettering.castShadow = false;
   const mouse = group("Mouse", 2.24, 1.36, -0.1);
   contact(mouse, 1.13, 1.62);
   const shell = mesh(
