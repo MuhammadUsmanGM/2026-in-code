@@ -136,6 +136,7 @@ export function mount(canvas: HTMLCanvasElement) {
   const offset = new T.Vector3();
   const orbit = new T.Spherical();
   const { lerp, smoothstep, clamp } = T.MathUtils;
+  let cameraEaseMs = 85;
   let lastDraw = 0;
   let progress = -1;
   let lastPose = -1;
@@ -158,7 +159,7 @@ export function mount(canvas: HTMLCanvasElement) {
     const dt = now - lastDraw > 250 ? 16 : Math.min(50, now - lastDraw);
     if (progress < 0 || reduced.matches || Math.abs(goal - progress) < 0.0005)
       progress = goal;
-    else progress = lerp(progress, goal, 1 - Math.exp(-dt / 85));
+    else progress = lerp(progress, goal, 1 - Math.exp(-dt / cameraEaseMs));
     const travel = smoothstep(progress, 0, 0.92);
     // Hold the notebook at the midpoint before rising to face the monitor.
     const screen = smoothstep(progress, 1.32, 2.29);
@@ -496,6 +497,8 @@ export function mount(canvas: HTMLCanvasElement) {
     if (!frame) frame = requestAnimationFrame(draw);
   }
   function resize() {
+    // The shorter phone track needs more damping during and after a swipe.
+    cameraEaseMs = scroller.clientHeight < track.offsetHeight ? 145 : 85;
     width = canvas.clientWidth;
     height = canvas.clientHeight;
     fullResolution = Math.min(Math.max(devicePixelRatio, 1.4), 2, 2500 / width);

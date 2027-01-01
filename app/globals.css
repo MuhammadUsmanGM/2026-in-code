@@ -286,7 +286,7 @@ h2 {
 /* Keep camera stops and navigation links on the same shorter phone track. */
 @media (max-width: 639px), (pointer: coarse) and (max-height: 500px) {
   main {
-    --scroll-unit: 0.24svh;
+    --scroll-unit: 0.28svh;
   }
   @media (prefers-reduced-motion: no-preference) {
     /* Let swipes move the camera track without scrolling the browser page. */
