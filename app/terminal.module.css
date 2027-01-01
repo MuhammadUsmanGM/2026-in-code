@@ -172,9 +172,10 @@
 }
 .log {
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #ffb324 transparent;
-  padding-right: 6px;
+  scrollbar-width: none;
+}
+.log::-webkit-scrollbar {
+  display: none;
 }
 .window:not([data-monitor]) .log {
   max-height: 45dvh;
