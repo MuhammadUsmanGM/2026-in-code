@@ -174,20 +174,26 @@ export function makeDesk(dark: boolean, loader: T.TextureLoader) {
     -0.17,
   );
   support.rotation.x = -0.24;
-  box(display, metal, [4.42, 2.49, 0.143], [0, 1.91, 0], 0.068);
-  box(display, black, [4.405, 2.476, 0.078], [0, 1.91, 0.052], 0.039);
+  support.name = "Monitor stand";
+  // Pivot the bezel and both display layers together around the glass center.
+  const panel = new T.Group();
+  panel.name = "Monitor panel";
+  panel.position.y = 1.92;
+  display.add(panel);
+  box(panel, metal, [4.42, 2.49, 0.143], [0, -0.01, 0], 0.068);
+  box(panel, black, [4.405, 2.476, 0.078], [0, -0.01, 0.052], 0.039);
   const glass = mesh(
-    display,
+    panel,
     new T.PlaneGeometry(4.3, 2.36),
     new T.MeshBasicMaterial({ map: monitor(), toneMapped: false }),
     0,
-    1.92,
+    0,
     0.094,
   );
   glass.castShadow = false;
   glass.name = "Terminal";
   const activity = mesh(
-    display,
+    panel,
     glass.geometry,
     new T.MeshBasicMaterial({
       map: activityScreen(),
@@ -196,12 +202,12 @@ export function makeDesk(dark: boolean, loader: T.TextureLoader) {
       depthWrite: false,
     }),
     0,
-    1.92,
+    0,
     0.097,
   );
   activity.name = "Activity";
   activity.castShadow = false;
-  box(display, metal, [4.32, 0.025, 0.012], [0, 0.702, 0.093], 0.005);
+  box(panel, metal, [4.32, 0.025, 0.012], [0, -1.218, 0.093], 0.005);
   const keys = group("Mechanical keyboard", -0.27, 1.41);
   contact(keys, 5, 2.1);
   box(keys, black, [3.5, 0.12, 1.225], [0, 0.08, 0], 0.048);

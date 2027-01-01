@@ -66,6 +66,9 @@ function release(scene: T.Scene) {
 function sceneParts(scene: T.Scene) {
   const book = scene.getObjectByName("Notebook")!;
   return {
+    monitor: scene.getObjectByName("Monitor")!,
+    panel: scene.getObjectByName("Monitor panel")!,
+    stand: scene.getObjectByName("Monitor stand")!,
     terminal: scene.getObjectByName("Terminal") as T.Mesh<
       T.PlaneGeometry,
       T.MeshBasicMaterial
@@ -136,6 +139,7 @@ export function mount(canvas: HTMLCanvasElement) {
   let zoomTime = 0;
   let zoomStart = 0;
   let zoomFrom = 0;
+  let restingHeight = 0;
   function toggleScreen() {
     zoomFrom = zoomTime;
     zoomStart = performance.now();
@@ -158,11 +162,19 @@ export function mount(canvas: HTMLCanvasElement) {
     canvas.toggleAttribute("data-static", reduced.matches);
     // The monitor visit is independent of the chapter scroll position.
     const destination = dialog.open && !reduced.matches ? 1 : 0;
-    const elapsed = Math.max(0, now - zoomStart) / 1050;
+    const upright = width < 640 && restingHeight > width;
+    const elapsed = Math.max(0, now - zoomStart) / (upright ? 1250 : 1050);
     zoomTime = reduced.matches
       ? 0
       : clamp(zoomFrom + (destination ? elapsed : -elapsed), 0, 1);
     const zoom = smoothstep(zoomTime, 0, 1);
+    // Raise the stand before the lower corner swings past the desk.
+    // Driving both transforms from zoomTime also handles interrupted exits.
+    const panelLift = upright ? smoothstep(zoomTime, 0.03, 0.42) : 0;
+    const turnPanel = upright ? smoothstep(zoomTime, 0.18, 0.76) : 0;
+    parts.panel.position.y = 1.92 + 1.04 * panelLift;
+    parts.stand.scale.y = 1 + 1.04 * panelLift;
+    parts.panel.rotation.z = (turnPanel * Math.PI) / 2;
     const ui = 1 - smoothstep(zoomTime, 0, 0.28);
     hero.style.setProperty("--desk-ui", String(ui));
     dialog.toggleAttribute("data-monitor", !reduced.matches);
@@ -234,7 +246,10 @@ export function mount(canvas: HTMLCanvasElement) {
     const stats =
       smoothstep(progress, 1.85, 2.2) * (1 - smoothstep(progress, 2.68, 2.97));
     parts.terminal.material.color.setScalar(
-      1 - smoothstep(progress, 1.68, 1.84) + smoothstep(progress, 11.74, 12.1),
+      (1 -
+        smoothstep(progress, 1.68, 1.84) +
+        smoothstep(progress, 11.74, 12.1)) *
+        (upright ? 1 - smoothstep(zoomTime, 0.12, 0.45) : 1),
     );
     parts.activity.material.opacity =
       smoothstep(progress, 1.83, 2.12) *
@@ -254,8 +269,9 @@ export function mount(canvas: HTMLCanvasElement) {
     pen.rotation.y = 1.1 * clear;
     cover.rotation.z = open * (Math.PI + 0.124);
     shadow.scale.setScalar(Math.max(0.001, smoothstep(open, 0.78, 1)));
-    if (lastPose !== clear + open) renderer.shadowMap.needsUpdate = true;
-    lastPose = clear + open;
+    const pose = clear + open + panelLift + turnPanel;
+    if (lastPose !== pose) renderer.shadowMap.needsUpdate = true;
+    lastPose = pose;
     hero.style.setProperty(
       "--intro",
       String(1 - smoothstep(progress, 0.06, 0.32)),
@@ -347,7 +363,7 @@ export function mount(canvas: HTMLCanvasElement) {
     orbit.phi = lerp(orbit.phi, 0.29, travel);
     orbit.radius = distance * Math.pow(4 / distance, travel);
     target.lerp(point.set(-3.43, 0.16, 1.57), travel);
-    orbit.theta = lerp(orbit.theta, parts.activity.parent!.rotation.y, screen);
+    orbit.theta = lerp(orbit.theta, parts.monitor.rotation.y, screen);
     orbit.phi = lerp(orbit.phi, Math.PI / 2, screen);
     orbit.radius =
       lerp(orbit.radius, 5, screen) + Math.sin(Math.PI * screen) * 0.7;
@@ -397,7 +413,7 @@ export function mount(canvas: HTMLCanvasElement) {
     target.lerp(point.set(0.3, 1.34, 0), pullback);
     // Face the glass before revealing the interactive screen.
     const facing = smoothstep(zoomTime, 0, 0.78);
-    orbit.theta = lerp(orbit.theta, parts.terminal.parent!.rotation.y, facing);
+    orbit.theta = lerp(orbit.theta, parts.monitor.rotation.y, facing);
     orbit.phi = lerp(orbit.phi, Math.PI / 2, facing);
     orbit.radius *= Math.pow(5 / orbit.radius, zoom);
     target.lerp(parts.terminal.getWorldPosition(point), zoom);
@@ -457,11 +473,15 @@ export function mount(canvas: HTMLCanvasElement) {
     const viewHeight = Math.min(height, visible?.height ?? height);
     const viewTop = visible?.offsetTop ?? 0;
     const ratio = glass.width / glass.height;
-    // Crop the sides of the widescreen on phones instead of shrinking the text.
-    const screenHeight = portrait
-      ? Math.min(viewHeight * 0.76, Math.max(460, width * 1.3))
-      : Math.min(viewHeight * 0.76, (width * 0.89) / ratio);
-    const focusSpan = (width * glass.height) / (screenHeight * 5);
+    // Keep the phone bezel at a stable width when the keyboard reduces
+    // visualViewport. Only the usable chat area needs to shrink.
+    const screenHeight = upright
+      ? Math.min(restingHeight * 0.86, width * 0.89 * ratio)
+      : portrait
+        ? Math.min(viewHeight * 0.76, Math.max(460, width * 1.3))
+        : Math.min(viewHeight * 0.76, (width * 0.89) / ratio);
+    const focusSpan =
+      (width * (upright ? glass.width : glass.height)) / (screenHeight * 5);
     const span = deskSpan * Math.pow(focusSpan / deskSpan, zoom);
     const closingX = (portrait ? 0.5 : 0.68) - 0.038 / closingSpan;
     const closingY = portrait ? 0.51 : 0.53 - (0.19 * aspect) / closingSpan;
@@ -522,13 +542,17 @@ export function mount(canvas: HTMLCanvasElement) {
       const panel = showInsights ? insights : dialog;
       // Project the two corners of the front-facing screen into CSS pixels.
       const surface = showInsights ? parts.activity : parts.terminal;
+      // A quarter-turn swaps which local corners sit at top left and bottom right.
+      const rotated = showTerminal && upright;
+      const leftCorner = ((rotated ? 1 : -1) * glass.width) / 2;
       surface
-        .localToWorld(point.set(-glass.width / 2, glass.height / 2, 0))
+        .localToWorld(point.set(leftCorner, glass.height / 2, 0))
         .project(camera);
       const x = Math.max(0, ((point.x + 1) * width) / 2);
-      const y = ((1 - point.y) * height) / 2;
+      const top = ((1 - point.y) * height) / 2;
+      const y = rotated ? Math.max(top, viewTop + 6) : top;
       surface
-        .localToWorld(point.set(glass.width / 2, -glass.height / 2, 0))
+        .localToWorld(point.set(-leftCorner, -glass.height / 2, 0))
         .project(camera);
       panel.style.setProperty("--screen-x", x + "px");
       panel.style.setProperty("--screen-y", y + "px");
@@ -536,10 +560,11 @@ export function mount(canvas: HTMLCanvasElement) {
         "--screen-width",
         Math.min(width, ((1 + point.x) * width) / 2) - x + "px",
       );
-      panel.style.setProperty(
-        "--screen-height",
-        ((1 - point.y) * height) / 2 - y + "px",
-      );
+      const bottom = ((1 - point.y) * height) / 2;
+      const limit = rotated
+        ? Math.min(bottom, viewTop + viewHeight - 6)
+        : bottom;
+      panel.style.setProperty("--screen-height", limit - y + "px");
       panel.style.setProperty(
         "--screen-opacity",
         String(
@@ -579,6 +604,8 @@ export function mount(canvas: HTMLCanvasElement) {
   function resize() {
     // The shorter phone track needs more damping during and after a swipe.
     cameraEaseMs = scroller.clientHeight < track.offsetHeight ? 145 : 85;
+    // Some phone keyboards resize the layout viewport as well as the visible area.
+    if (!dialog.open || width !== canvas.clientWidth) restingHeight = canvas.clientHeight;
     width = canvas.clientWidth;
     height = canvas.clientHeight;
     fullResolution = Math.min(Math.max(devicePixelRatio, 1.4), 2, 2500 / width);

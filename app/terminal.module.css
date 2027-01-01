@@ -238,3 +238,30 @@
     }
   }
 }
+
+/* Leave room for a readable prompt and a scrollable answer above the keyboard. */
+@container (width < 500px) and (height > 420px) {
+  .window[data-monitor] .hint {
+    font-size: clamp(21px, 7.5cqw, 30px);
+  }
+  .window[data-monitor] .prompt {
+    min-height: 52px;
+  }
+}
+@container (width < 500px) and (height <= 420px) {
+  .window[data-monitor] .body {
+    padding: 6px 12px 10px;
+  }
+  .window[data-monitor] .reset {
+    min-height: 32px;
+  }
+}
+@container (width < 340px) {
+  .window form {
+    padding-left: 10px;
+    gap: 4px;
+  }
+  .window input::placeholder {
+    font-size: 13px;
+  }
+}
