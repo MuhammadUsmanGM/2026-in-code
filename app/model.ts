@@ -298,14 +298,14 @@ export function makeDesk(dark: boolean, loader: T.TextureLoader) {
   );
   lettering.rotation.x = -pi / 2 + Math.atan2(0.008, 0.227);
   lettering.castShadow = false;
-  // Simple Icons 11.15 and the original AngularJS shield from 8.7.
+  // Six keycaps with monochrome Simple Icons.
   const icons = [
     "python",
+    "fastapi",
+    "typescript",
     "react",
     "nextdotjs",
-    "nodedotjs",
     "rust",
-    "angularjs",
   ];
   const macropad = group("Tech macropad", 0.03, 2.51, -0.035);
   contact(macropad, 1.82, 1.33);

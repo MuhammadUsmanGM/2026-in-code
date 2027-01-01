@@ -137,7 +137,7 @@ export function journalPage(left: boolean, beyond = false) {
       c.lineWidth = 14;
       c.stroke(new Path2D("M-202 196 Q-70 178 202 196"));
       c.font = "bold 52px monospace";
-      c.fillText(left ? "OCT–NOV 2025" : "PIAIC + DEV", 0, 325);
+      c.fillText(left ? "2025–2026" : "PIAIC + DEV", 0, 325);
       return;
     }
     if (left) {

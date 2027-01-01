@@ -3,26 +3,33 @@ import Desk from "./desk";
 
 const articles = [
   [
-    "Abridge: AI That Writes Doctor's Notes",
-    "https://docs.google.com/document/d/1_WkcBeQ2yeCEJx0_Tff7nf8KmE2y6EXMAVCRfSQEF0k/edit?usp=sharing",
+    "code-stick · Offline AI on a USB drive",
+    "https://dev.to/muhammadusmangm/i-built-a-usb-drive-that-runs-an-offline-ai-coding-agent-on-any-laptop-2al5",
   ],
   [
-    "JPMorgan Chase: COIN (Contract Intelligence) Platform",
-    "https://docs.google.com/document/d/1_6Zra3W77-aI_L6IlWoxC6PeQxouzBB8PR1FZXI7B0s/edit?usp=sharing",
+    "VidX · A simpler way to use FFmpeg",
+    "https://dev.to/muhammadusmangm/i-built-a-cli-tool-so-i-never-have-to-write-ffmpeg-commands-again-4ec7",
   ],
   [
-    "The AI ROI Paradox",
-    "https://docs.google.com/document/d/1WuM0ShnLQwMCvqPldl-baE6QnBo2SKQLtgSEJ26SUo0/edit?usp=sharing",
+    "Three AI articles · ORCID, 2025",
+    "https://orcid.org/0009-0006-9070-5160",
   ],
 ];
 
 const projects = [
-  ["code-stick", "code-stick", "Offline AI coding agent on a USB drive"],
+  // GitHub stars are a snapshot for the archive.
+  [
+    "claude-code-best-practices",
+    "Claude Code Best Practices",
+    "A handbook of workflows, settings and plugins",
+    126,
+  ],
+  ["code-stick", "code-stick", "Offline AI coding agent on a USB drive", 66],
   ["portableai", "portable-ai", "Offline chatbot for Windows and macOS"],
   ["autonoma", "Autonoma", "Personal AI assistant for desktop tasks"],
   ["FerrumDB", "FerrumDB", "Embedded key-value database in Rust"],
   ["McpProbe", "MCPProbe", "CLI for testing MCP servers"],
-];
+] as const;
 
 const profiles = [
   ["GitHub", "https://github.com/MuhammadUsmanGM"],
@@ -126,10 +133,18 @@ export default function Home() {
             Open source<span>.</span>
           </h2>
           <ul>
-            {projects.map(([repo, name, description]) => (
+            {projects.map(([repo, name, description, stars]) => (
               <li key={repo}>
                 <a href={`https://github.com/MuhammadUsmanGM/${repo}`}>
-                  <strong>{name}</strong>
+                  <strong>
+                    {name}
+                    {stars && (
+                      <span className="stars">
+                        <span aria-hidden>★</span> {stars}
+                        <span className="sr-only"> GitHub stars</span>
+                      </span>
+                    )}
+                  </strong>
                   <small>{description}</small>
                   <span aria-hidden>↗</span>
                 </a>
@@ -158,23 +173,23 @@ export default function Home() {
           </h2>
           <dl>
             <div>
-              <dt>Python</dt>
+              <dt>Python &amp; FastAPI</dt>
               <dd>
-                My first programming language and still one of the languages I
-                use most.
+                Python was my first language. I used FastAPI to build the
+                backend for Autonoma.
               </dd>
             </div>
             <div>
-              <dt>React, Next.js &amp; Node.js</dt>
-              <dd>I built full-stack web apps for clients.</dd>
+              <dt>TypeScript &amp; Node.js</dt>
+              <dd>I used both to build code-stick, my offline coding agent.</dd>
+            </div>
+            <div>
+              <dt>React &amp; Next.js</dt>
+              <dd>I built client websites and this 3D archive.</dd>
             </div>
             <div>
               <dt>Rust</dt>
               <dd>I learned the basics by building FerrumDB.</dd>
-            </div>
-            <div>
-              <dt>AngularJS</dt>
-              <dd>I explored modules and controllers.</dd>
             </div>
           </dl>
         </section>
@@ -182,7 +197,7 @@ export default function Home() {
           <h2 id="beyond-title">
             Beyond code<span>.</span>
           </h2>
-          <h3>Articles · 2025</h3>
+          <h3>Selected articles</h3>
           <ul>
             {articles.map(([title, href]) => (
               <li key={href}>
@@ -195,10 +210,17 @@ export default function Home() {
           </ul>
           <h3>Hackathons</h3>
           <p>
-            My PIAIC hackathon agent used Obsidian and Chromium. I built
-            Autonoma so it could run on less powerful computers.
+            I built Autonoma so my PIAIC hackathon agent could run on less
+            powerful computers.
           </p>
-          <p>I also took part in the Notion challenge on DEV.</p>
+          <a
+            href="https://dev.to/muhammadusmangm/notion-reverse-autopilot-ai-that-watches-your-chaos-and-builds-order-3nej"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Notion Reverse Autopilot · DEV Challenge
+            <span aria-hidden>↗</span>
+          </a>
         </section>
         <section className="chapter lessons" aria-labelledby="lessons-title">
           <time dateTime="2026">Looking back · 2026</time>

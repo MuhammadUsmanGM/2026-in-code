@@ -680,25 +680,36 @@ main:has(.workspace [data-static]) {
   grid-template-columns: 1fr auto;
   align-items: center;
   border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
-  padding: min(1.25svh, 14px) 0;
+  padding: min(0.85svh, 12px) 0;
   font-size: clamp(16px, min(1.5vw, 2.9svh), 26px);
   letter-spacing: -0.03em;
 }
 .projects strong {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
   font-weight: 650;
+}
+.projects .stars {
+  font: 600 max(12px, 0.78em) var(--font-geist-mono), monospace;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+.stars [aria-hidden] {
+  color: var(--amber);
 }
 .projects small {
   font-size: clamp(12px, min(1.09vw, 2.05svh), 18px);
   letter-spacing: -0.012em;
 }
-.projects a span {
+.projects a > span {
   grid-area: 1/2/3/3;
   font-size: 1.15em;
 }
 .projects a:hover {
   text-decoration: none;
 }
-.projects a:is(:hover, :focus-visible) span {
+.projects a:is(:hover, :focus-visible) > span {
   color: var(--amber);
 }
 .projects a:hover strong {
@@ -719,7 +730,7 @@ main:has(.workspace [data-static]) {
   }
   .projects a {
     font-size: clamp(14px, 2svh, 21px);
-    padding: 0.55svh 0;
+    padding: 0.38svh 0;
     line-height: 1.32;
   }
   .projects small {
