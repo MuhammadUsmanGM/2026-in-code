@@ -1,57 +1,83 @@
-.content {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: clamp(14px, 3vw, 36px);
-  margin-inline: auto;
-  width: min(100%, 58rem);
-  font-family: var(--font-geist-sans), sans-serif;
-}
-.source,
-.caption,
-.event span {
-  font:
-    500 0.87em var(--font-geist-mono),
-    monospace;
-  color: #c5c4c1;
-}
-.source {
-  color: #ffbc42;
-  letter-spacing: 0.04em;
-}
-.title {
-  display: flex;
-  justify-content: space-between;
-  font-size: clamp(24px, 3vw, 42px);
-  font-weight: 700;
-  letter-spacing: -0.045em;
-}
-.title b,
-.metrics b {
+.screen {
+  position: absolute;
+  left: var(--screen-x);
+  top: var(--screen-y);
+  width: var(--screen-width);
+  height: var(--screen-height);
+  opacity: var(--screen-opacity, 0);
+  visibility: hidden;
+  container-type: size;
   color: #fff9ef;
+  background: linear-gradient(125deg, #232326, #141417);
+}
+:global(.hero[data-monitor]) .screen {
+  visibility: visible;
+}
+:global(main:has(.workspace [data-static])) .screen {
+  position: relative;
+  inset: auto;
+  margin: 0 var(--pad);
+  width: min(700px, 100% - 2 * var(--pad));
+  height: auto;
+  aspect-ratio: 4.3/2.36;
+  opacity: 1;
+  visibility: visible;
+}
+.content {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  padding: 3.5cqw 4cqw 3cqw;
+  font:
+    500 3.1cqw/1.2 var(--font-geist-sans),
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+.heading,
+.metrics {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.heading strong {
+  font-size: 4.8cqw;
+  letter-spacing: -0.04em;
+}
+.heading span,
+.events span {
+  font-family: var(--font-geist-mono), monospace;
+  color: #ffb324;
+}
+.caption,
+.metrics {
+  color: #ccc;
 }
 .chart {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  height: clamp(106px, 17vh, 215px);
-  border-bottom: 1px solid #ffffff30;
-  margin-bottom: 1em;
+  min-height: 0;
 }
 .chart button {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  gap: 5px;
-  padding-bottom: 6px;
-  font-size: clamp(10px, 1vw, 15px);
   min-width: 0;
+  gap: 1cqw;
+  padding-bottom: 1.4cqw;
+  font-size: 2.9cqw;
   color: #ccc;
 }
+.content button {
+  cursor: pointer;
+}
+.content button:hover {
+  text-decoration: none;
+}
 .chart i {
-  display: block;
-  width: 65%;
+  width: 66%;
   background: #976528;
-  border-radius: 4px 4px 0 0;
+  border-radius: 0.75cqw 0.75cqw 0 0;
 }
 .chart button:is([aria-pressed="true"], :hover, :focus-visible) i {
   background: #ffb324;
@@ -60,26 +86,25 @@
   color: #ffb324;
 }
 .metrics {
-  display: flex;
-  justify-content: space-between;
-  color: #ccc;
-  font-size: 0.95em;
-  margin-bottom: 0.6em;
+  border-top: 1px solid #ffffff30;
+  padding-top: 1.5cqw;
 }
 .metrics b {
   display: block;
-  font-size: 1.25em;
+  color: #fff9ef;
+  font-size: 3.6cqw;
 }
-.event {
-  display: flex;
-  gap: 0.65em;
-  padding-top: 0.55em;
-  align-items: baseline;
-  overflow-wrap: anywhere;
+.metrics button {
+  color: #ffb324;
+  padding: 2cqw 1cqw;
 }
-.event span {
-  color: #ffbc42;
-  min-width: 7em;
+.events {
+  display: grid;
+  align-content: space-evenly;
+}
+.events span {
+  display: inline-block;
+  width: 24cqw;
 }
 @media (max-aspect-ratio: 6/5) {
   .launch {
@@ -88,11 +113,13 @@
     margin-top: 6px;
   }
 }
-@container (height < 500px) {
-  .chart {
-    height: 104px;
+@media (prefers-reduced-motion: no-preference) {
+  .screen:not([hidden]) {
+    animation: reveal 200ms ease-out;
   }
-  .content {
-    padding: 12px 16px;
+  @keyframes reveal {
+    from {
+      opacity: 0;
+    }
   }
 }

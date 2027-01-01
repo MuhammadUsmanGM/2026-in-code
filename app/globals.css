@@ -642,7 +642,7 @@ main:has(.workspace [data-static]) {
     padding: 10svh var(--pad);
     width: min(100%, 750px);
   }
-  .activity svg {
+  .activity:not(:has([aria-expanded="true"])) svg {
     display: block;
   }
   .explore,

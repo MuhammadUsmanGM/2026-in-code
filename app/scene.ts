@@ -131,15 +131,12 @@ export function mount(canvas: HTMLCanvasElement) {
   const hero = canvas.closest<HTMLElement>(".hero")!;
   const track = hero.parentElement!;
   const scroller = track.parentElement!;
-  const screens = Array.from(
-    hero.querySelectorAll<HTMLDialogElement>("dialog[data-screen]"),
-  );
-  let dialog = screens[0];
+  const dialog = hero.querySelector<HTMLDialogElement>("#archive-terminal")!;
+  const insights = hero.querySelector<HTMLElement>("#insights")!;
   let zoomTime = 0;
   let zoomStart = 0;
   let zoomFrom = 0;
   function toggleScreen() {
-    dialog = screens.find((screen) => screen.open) ?? dialog;
     zoomFrom = zoomTime;
     zoomStart = performance.now();
     requestDraw();
@@ -168,8 +165,7 @@ export function mount(canvas: HTMLCanvasElement) {
     const zoom = smoothstep(zoomTime, 0, 1);
     const ui = 1 - smoothstep(zoomTime, 0, 0.28);
     hero.style.setProperty("--desk-ui", String(ui));
-    for (const panel of screens)
-      panel.toggleAttribute("data-monitor", !reduced.matches);
+    dialog.toggleAttribute("data-monitor", !reduced.matches);
     const portrait = width / height <= 1.2;
     const goal = reduced.matches
       ? 0
@@ -519,32 +515,41 @@ export function mount(canvas: HTMLCanvasElement) {
       : fullResolution;
     if (renderer.getPixelRatio() !== quality) renderer.setPixelRatio(quality);
     renderer.render(scene, camera);
-    if (dialog.open && zoomTime >= 0.78) {
+    // Insights follow the existing GitHub shot. Only the terminal moves the camera.
+    const showInsights = stats > 0 && !reduced.matches;
+    const showTerminal = dialog.open && zoomTime >= 0.78;
+    if (showInsights || showTerminal) {
+      const panel = showInsights ? insights : dialog;
       // Project the two corners of the front-facing screen into CSS pixels.
-      const { terminal } = parts;
-      terminal
+      const surface = showInsights ? parts.activity : parts.terminal;
+      surface
         .localToWorld(point.set(-glass.width / 2, glass.height / 2, 0))
         .project(camera);
       const x = Math.max(0, ((point.x + 1) * width) / 2);
       const y = ((1 - point.y) * height) / 2;
-      terminal
+      surface
         .localToWorld(point.set(glass.width / 2, -glass.height / 2, 0))
         .project(camera);
-      dialog.style.setProperty("--screen-x", x + "px");
-      dialog.style.setProperty("--screen-y", y + "px");
-      dialog.style.setProperty(
+      panel.style.setProperty("--screen-x", x + "px");
+      panel.style.setProperty("--screen-y", y + "px");
+      panel.style.setProperty(
         "--screen-width",
         Math.min(width, ((1 + point.x) * width) / 2) - x + "px",
       );
-      dialog.style.setProperty(
+      panel.style.setProperty(
         "--screen-height",
         ((1 - point.y) * height) / 2 - y + "px",
       );
-      dialog.style.setProperty(
+      panel.style.setProperty(
         "--screen-opacity",
-        String(smoothstep(zoomTime, 0.78, 0.98)),
+        String(
+          showInsights
+            ? smoothstep(stats, 0.88, 1)
+            : smoothstep(zoomTime, 0.78, 0.98),
+        ),
       );
     } else {
+      insights.style.removeProperty("--screen-opacity");
       dialog.style.removeProperty("--screen-opacity");
     }
     // Project two points above the coffee so the steam follows parallax and resizing.
@@ -601,7 +606,7 @@ export function mount(canvas: HTMLCanvasElement) {
     requestDraw();
   }
   function lost() {
-    for (const panel of screens) panel.removeAttribute("data-monitor");
+    dialog.removeAttribute("data-monitor");
     canvas.dataset.static = "";
     delete canvas.dataset.ready;
     steam.style.display = "none";
@@ -611,11 +616,10 @@ export function mount(canvas: HTMLCanvasElement) {
   canvas.addEventListener("webglcontextlost", lost);
   canvas.addEventListener("webglcontextrestored", change);
   const screenObserver = new MutationObserver(toggleScreen);
-  for (const panel of screens)
-    screenObserver.observe(panel, {
-      attributes: true,
-      attributeFilter: ["open"],
-    });
+  screenObserver.observe(dialog, {
+    attributes: true,
+    attributeFilter: ["open"],
+  });
   window.visualViewport?.addEventListener("resize", requestDraw);
   window.visualViewport?.addEventListener("scroll", requestDraw);
   const observer = new ResizeObserver(resize);

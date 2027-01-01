@@ -62,7 +62,7 @@ export default function Home() {
             first client.
           </p>
         </section>
-        <section className="chapter activity" aria-labelledby="github-year">
+        <Insights>
           <time dateTime="2026">January – December 2026</time>
           <h2 id="github-year">
             My year on GitHub<span>.</span>
@@ -100,8 +100,7 @@ export default function Home() {
               </rect>
             ))}
           </svg>
-          <Insights />
-        </section>
+        </Insights>
         <section className="chapter projects" aria-labelledby="open-source">
           <time dateTime="2026">Selected projects · 2026</time>
           <h2 id="open-source">
