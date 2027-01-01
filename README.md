@@ -16,4 +16,4 @@ The contribution graph uses a [saved copy of my 2026 GitHub calendar](app/github
 
 ## Ask about 2026
 
-The closing section includes a terminal powered by Google Gemini 3.1 Flash-Lite. It answers questions using the public profile, projects, GitHub statistics and relevant details from the portfolio. Each request includes only the current question and that context. The terminal reuses identical answers while the page is open.
+The closing section includes a terminal powered by Google Gemini 3.1 Flash-Lite. If the model hits a quota limit or is unavailable, the server tries Gemini 3.5 Flash-Lite once using the same API key. It answers questions using the public profile, projects, GitHub statistics and relevant details from the portfolio. Each request includes only the current question and that context. The terminal reuses identical answers while the page is open.

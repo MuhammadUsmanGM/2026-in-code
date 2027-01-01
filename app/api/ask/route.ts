@@ -1,13 +1,14 @@
 import { archiveContext } from "./context";
 
-const model = "gemini-3.1-flash-lite";
-const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+const primary = "gemini-3.1-flash-lite";
+const fallback = "gemini-3.5-flash-lite";
 
 // Best-effort quota guard per server instance, shared across visitors.
 const recent: number[] = [];
 
 export async function POST(request: Request) {
   const started = Date.now();
+  let model = primary;
   function fail(status: number, reason: string, providerStatus?: number) {
     console.warn("[archive/ask]", {
       model,
@@ -37,21 +38,44 @@ export async function POST(request: Request) {
   if (recent.length >= 10) return fail(429, "local_rate_limit");
   recent.push(now);
 
+  const payload = JSON.stringify({
+    systemInstruction: { parts: [{ text: archiveContext(question) }] },
+    contents: [{ role: "user", parts: [{ text: question }] }],
+    generationConfig: {
+      thinkingConfig: { thinkingLevel: "MINIMAL" },
+      maxOutputTokens: 128,
+    },
+  });
+
+  const generate = (name: string) => {
+    return fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${name}:generateContent`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+        body: payload,
+      },
+    );
+  };
+
   try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      cache: "no-store",
-      signal: AbortSignal.timeout(12000),
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: archiveContext(question) }] },
-        contents: [{ role: "user", parts: [{ text: question }] }],
-        generationConfig: {
-          thinkingConfig: { thinkingLevel: "MINIMAL" },
-          maxOutputTokens: 128,
-        },
-      }),
-    });
+    let response = await generate(primary).catch(() => null);
+    // One retry for quota or availability failures, never for rejected prompts.
+    if (
+      !response ||
+      [404, 408, 429].includes(response.status) ||
+      response.status >= 500
+    ) {
+      console.info("[archive/ask]", {
+        model,
+        fallback,
+        providerStatus: response?.status ?? "network_error",
+      });
+      model = fallback;
+      response = await generate(fallback);
+    }
     if (!response.ok)
       return fail(
         response.status === 429 ? 429 : 502,
