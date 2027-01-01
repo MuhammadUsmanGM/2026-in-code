@@ -10,10 +10,12 @@ Scroll through my 3D desk to explore the year. The notebook opens on the day I f
 
 I built the site with Next.js, React, TypeScript, and Three.js. It follows your system theme and supports reduced motion on desktop and mobile.
 
-## GitHub activity
+## GitHub activity and Snowflake insights
 
-The contribution graph uses a [saved copy of my 2026 GitHub calendar](app/github-2026.json). [app/activity.ts](app/activity.ts) calculates total contributions, active days, and the longest streak from that snapshot.
+The monitor shows my [2026 GitHub contribution calendar](app/github-2026.json). **Explore insights** compares monthly contributions, active days, weekend activity and peak days alongside project launches and DEV posts.
+
+I used [Snowflake SQL](snowflake/archive.sql) to combine 365 days of GitHub activity with six repository creation dates, five DEV posts and the month I landed my first client. Grouping each source by month keeps multiple milestones from inflating contribution counts.
 
 ## Ask about 2026
 
-The closing section includes a terminal powered by Google Gemini 3.1 Flash-Lite. If the model hits a quota limit or is unavailable, the server tries Gemini 3.5 Flash-Lite once using the same API key. It answers questions using the public profile, projects, GitHub statistics and relevant details from the portfolio. Each request includes only the current question and that context. The terminal reuses identical answers while the page is open.
+The terminal on the 3D monitor answers questions about my projects, freelance work and lessons from the year. It uses Gemini 3.1 Flash-Lite with Gemini 3.5 Flash-Lite as a fallback. For activity questions, it uses the same [Snowflake results](app/snowflake.json) as the chart.

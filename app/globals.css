@@ -300,7 +300,7 @@ h2 {
       scroll-behavior: smooth;
       scroll-snap-type: y mandatory;
       scrollbar-width: none;
-      &:has(#archive-terminal[open]) {
+      &:has(dialog[data-screen][open]) {
         overflow-y: hidden;
       }
     }
@@ -490,10 +490,13 @@ h2 {
 }
 .activity,
 .hero[data-monitor] .to-projects {
-  opacity: var(--stats, 0);
+  opacity: calc(var(--stats, 0) * var(--desk-ui, 1));
 }
 .hero[data-monitor] .activity {
   pointer-events: auto;
+}
+.hero:not([data-monitor]):has(canvas[data-ready]:not([data-static])) .activity {
+  visibility: hidden;
 }
 .activity svg {
   display: none;
@@ -1125,6 +1128,6 @@ main:has(.workspace [data-static]) {
 
 
 /* Keep the closing camera position while the monitor owns keyboard focus. */
-html:has(#archive-terminal[open]) {
+html:has(dialog[data-screen][open]) {
   overflow: hidden;
 }

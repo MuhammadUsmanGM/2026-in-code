@@ -131,11 +131,15 @@ export function mount(canvas: HTMLCanvasElement) {
   const hero = canvas.closest<HTMLElement>(".hero")!;
   const track = hero.parentElement!;
   const scroller = track.parentElement!;
-  const dialog = hero.querySelector<HTMLDialogElement>("#archive-terminal")!;
+  const screens = Array.from(
+    hero.querySelectorAll<HTMLDialogElement>("dialog[data-screen]"),
+  );
+  let dialog = screens[0];
   let zoomTime = 0;
   let zoomStart = 0;
   let zoomFrom = 0;
-  function toggleTerminal() {
+  function toggleScreen() {
+    dialog = screens.find((screen) => screen.open) ?? dialog;
     zoomFrom = zoomTime;
     zoomStart = performance.now();
     requestDraw();
@@ -164,7 +168,8 @@ export function mount(canvas: HTMLCanvasElement) {
     const zoom = smoothstep(zoomTime, 0, 1);
     const ui = 1 - smoothstep(zoomTime, 0, 0.28);
     hero.style.setProperty("--desk-ui", String(ui));
-    dialog.toggleAttribute("data-monitor", !reduced.matches);
+    for (const panel of screens)
+      panel.toggleAttribute("data-monitor", !reduced.matches);
     const portrait = width / height <= 1.2;
     const goal = reduced.matches
       ? 0
@@ -269,7 +274,8 @@ export function mount(canvas: HTMLCanvasElement) {
     hero.style.setProperty(
       "--shade",
       String(
-        smoothstep(progress, 0.32, 0.75) *
+        ui *
+          smoothstep(progress, 0.32, 0.75) *
           (1 - pullback) *
           (1 -
             0.78 *
@@ -595,7 +601,7 @@ export function mount(canvas: HTMLCanvasElement) {
     requestDraw();
   }
   function lost() {
-    dialog.removeAttribute("data-monitor");
+    for (const panel of screens) panel.removeAttribute("data-monitor");
     canvas.dataset.static = "";
     delete canvas.dataset.ready;
     steam.style.display = "none";
@@ -604,11 +610,12 @@ export function mount(canvas: HTMLCanvasElement) {
   }
   canvas.addEventListener("webglcontextlost", lost);
   canvas.addEventListener("webglcontextrestored", change);
-  const terminalObserver = new MutationObserver(toggleTerminal);
-  terminalObserver.observe(dialog, {
-    attributes: true,
-    attributeFilter: ["open"],
-  });
+  const screenObserver = new MutationObserver(toggleScreen);
+  for (const panel of screens)
+    screenObserver.observe(panel, {
+      attributes: true,
+      attributeFilter: ["open"],
+    });
   window.visualViewport?.addEventListener("resize", requestDraw);
   window.visualViewport?.addEventListener("scroll", requestDraw);
   const observer = new ResizeObserver(resize);
@@ -626,7 +633,7 @@ export function mount(canvas: HTMLCanvasElement) {
     loading.onLoad = () => {};
     cancelAnimationFrame(frame);
     observer.disconnect();
-    terminalObserver.disconnect();
+    screenObserver.disconnect();
     window.visualViewport?.removeEventListener("resize", requestDraw);
     window.visualViewport?.removeEventListener("scroll", requestDraw);
     canvas.removeEventListener("webglcontextlost", lost);

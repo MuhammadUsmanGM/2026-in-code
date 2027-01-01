@@ -1,6 +1,17 @@
 import { stats } from "../../activity";
 import { articles, githubUsername, profiles, projects } from "../../archive";
 
+import months from "../../snowflake.json";
+
+const total = (rows: typeof months) =>
+  rows.reduce((sum, row) => sum + row.total, 0);
+const weekend = months.reduce((sum, row) => sum + row.weekend, 0);
+const busiest = months.reduce((a, b) => (a.total > b.total ? a : b));
+const peak = months.reduce((a, b) => (a.peak > b.peak ? a : b));
+const analytics = `Snowflake analysis of GitHub contributions, not commits or hours worked. Highest month: ${busiest.month} (${busiest.total}). Highest day: ${peak.date} (${peak.peak}). Weekends: ${weekend}, weekdays: ${stats.total - weekend}. Quarterly totals Q1-Q4: ${[0, 3, 6, 9].map((i) => total(months.slice(i, i + 3))).join(", ")}.
+Monthly rows: total / active days / weekend contributions / highest daily count @ day. Events are selected repo creations, DEV publications or a month-only milestone. Timing does not imply causation.
+${months.map((m) => `${m.month} ${m.total}/${m.active}/${m.weekend}/${m.peak}@${m.date.slice(-2)} ${m.events.map((e) => [e.day, e.kind, e.title].join(" ")).join(", ")}`).join("\n")}`;
+
 // Public profile from the portfolio's NOVA knowledge base. Keep this snapshot
 // self-contained so the archive never needs access to a second deployment.
 const profile = `You guide visitors through Muhammad Usman's public profile and 2026 archive. "You", "he" and "his" in questions refer to Usman.
@@ -51,6 +62,11 @@ const topics: [RegExp, string][] = [
 export function archiveContext(question: string) {
   return [
     profile,
+    ...(/snowflake|analy|insight|github|commit|contribut|activ|busiest|productive|most|least|peak|month|week|day|quarter|q[1-4]|when|date|compar|before|after|trend|freelanc|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec/i.test(
+      question,
+    )
+      ? [analytics]
+      : []),
     ...topics
       .filter(([pattern]) => pattern.test(question))
       .map(([, facts]) => facts),

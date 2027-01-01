@@ -5,7 +5,7 @@ import styles from "./terminal.module.css";
 
 const prompts = [
   "How did you land your first client?",
-  "What did you build with Rust?",
+  "Which month had the most contributions?",
   "What will change in 2027?",
 ];
 
@@ -58,6 +58,7 @@ export default function Terminal() {
       </button>
       <dialog
         id="archive-terminal"
+        data-screen=""
         ref={dialog}
         className={styles.window}
         aria-labelledby="terminal-title"

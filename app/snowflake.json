@@ -1,0 +1,175 @@
+[
+  {
+    "month": "January",
+    "total": 188,
+    "active": 23,
+    "weekend": 28,
+    "peak": 23,
+    "date": "2026-01-20",
+    "events": []
+  },
+  {
+    "month": "February",
+    "total": 447,
+    "active": 28,
+    "weekend": 139,
+    "peak": 35,
+    "date": "2026-02-28",
+    "events": [
+      {
+        "day": null,
+        "kind": "month",
+        "title": "First freelance client"
+      }
+    ]
+  },
+  {
+    "month": "March",
+    "total": 473,
+    "active": 31,
+    "weekend": 195,
+    "peak": 56,
+    "date": "2026-03-21",
+    "events": [
+      {
+        "day": "10",
+        "kind": "repo",
+        "title": "FerrumDB"
+      },
+      {
+        "day": "22",
+        "kind": "DEV",
+        "title": "Claude Code mistakes"
+      },
+      {
+        "day": "22",
+        "kind": "repo",
+        "title": "claude-code-best-practices"
+      },
+      {
+        "day": "24",
+        "kind": "DEV",
+        "title": "Notion Reverse Autopilot"
+      },
+      {
+        "day": "25",
+        "kind": "DEV",
+        "title": "VidX"
+      }
+    ]
+  },
+  {
+    "month": "April",
+    "total": 514,
+    "active": 30,
+    "weekend": 108,
+    "peak": 39,
+    "date": "2026-04-30",
+    "events": [
+      {
+        "day": "07",
+        "kind": "repo",
+        "title": "McpProbe"
+      },
+      {
+        "day": "09",
+        "kind": "repo",
+        "title": "portableai"
+      },
+      {
+        "day": "13",
+        "kind": "repo",
+        "title": "autonoma"
+      }
+    ]
+  },
+  {
+    "month": "May",
+    "total": 498,
+    "active": 31,
+    "weekend": 162,
+    "peak": 46,
+    "date": "2026-05-10",
+    "events": [
+      {
+        "day": "05",
+        "kind": "repo",
+        "title": "code-stick"
+      },
+      {
+        "day": "13",
+        "kind": "DEV",
+        "title": "Offline AI on USB"
+      }
+    ]
+  },
+  {
+    "month": "June",
+    "total": 537,
+    "active": 30,
+    "weekend": 92,
+    "peak": 49,
+    "date": "2026-06-04",
+    "events": []
+  },
+  {
+    "month": "July",
+    "total": 534,
+    "active": 31,
+    "weekend": 122,
+    "peak": 40,
+    "date": "2026-07-04",
+    "events": []
+  },
+  {
+    "month": "August",
+    "total": 502,
+    "active": 31,
+    "weekend": 90,
+    "peak": 38,
+    "date": "2026-08-03",
+    "events": []
+  },
+  {
+    "month": "September",
+    "total": 507,
+    "active": 27,
+    "weekend": 112,
+    "peak": 43,
+    "date": "2026-09-09",
+    "events": []
+  },
+  {
+    "month": "October",
+    "total": 470,
+    "active": 31,
+    "weekend": 170,
+    "peak": 39,
+    "date": "2026-10-11",
+    "events": []
+  },
+  {
+    "month": "November",
+    "total": 302,
+    "active": 29,
+    "weekend": 45,
+    "peak": 31,
+    "date": "2026-11-16",
+    "events": []
+  },
+  {
+    "month": "December",
+    "total": 368,
+    "active": 26,
+    "weekend": 116,
+    "peak": 44,
+    "date": "2026-12-20",
+    "events": [
+      {
+        "day": "29",
+        "kind": "DEV",
+        "title": "Archive symlinks"
+      }
+    ]
+  }
+]

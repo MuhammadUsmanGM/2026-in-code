@@ -1,4 +1,5 @@
 import { calendar, stats } from "./activity";
+import Insights from "./insights";
 import Desk from "./desk";
 import Terminal from "./terminal";
 
@@ -99,6 +100,7 @@ export default function Home() {
               </rect>
             ))}
           </svg>
+          <Insights />
         </section>
         <section className="chapter projects" aria-labelledby="open-source">
           <time dateTime="2026">Selected projects · 2026</time>
