@@ -474,7 +474,7 @@ export function mount(canvas: HTMLCanvasElement) {
     if (renderer.getPixelRatio() !== quality) renderer.setPixelRatio(quality);
     renderer.render(scene, camera);
     // Project two points above the coffee so the steam follows parallax and resizing.
-    const vapor = 1 - smoothstep(progress, 0, 0.28) + pullback;
+    const vapor = 1 - smoothstep(progress, 0, 0.28) + lessons + pullback;
     steam.style.display = vapor > 0 ? "block" : "none";
     if (vapor > 0) {
       parts.mug.localToWorld(point.set(0, 0.69, 0)).project(camera);
@@ -482,7 +482,11 @@ export function mount(canvas: HTMLCanvasElement) {
       steam.style.left = ((point.x + 1) * width) / 2 + "px";
       steam.style.top = ((1 - rim) * height) / 2 + "px";
       parts.mug.localToWorld(point.set(0, 1.79, 0)).project(camera);
-      const plumeHeight = ((point.y - rim) * height) / 2;
+      // Keep the close-up plume below the text and clear of the header.
+      const plumeHeight = Math.min(
+        ((point.y - rim) * height) / 2,
+        height * (portrait ? 0.14 : 0.24),
+      );
       steam.style.height = plumeHeight + "px";
       steam.style.width = plumeHeight / 1.4 + "px";
       steam.style.opacity = String(vapor);
@@ -521,7 +525,9 @@ export function mount(canvas: HTMLCanvasElement) {
     requestDraw();
   }
   function lost() {
+    canvas.dataset.static = "";
     delete canvas.dataset.ready;
+    steam.style.display = "none";
     cancelAnimationFrame(frame);
     frame = 0;
   }

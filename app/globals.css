@@ -27,7 +27,8 @@ body {
 }
 main {
   position: relative;
-  height: 1893svh;
+  --scroll-unit: 1svh;
+  height: calc(100dvh + 1793 * var(--scroll-unit));
 }
 .hero {
   --reading: max(var(--beyond, 0), var(--lessons, 0), var(--goals, 0));
@@ -282,37 +283,61 @@ h2 {
   width: 100%;
   height: 100%;
 }
+/* Keep camera stops and navigation links on the same shorter phone track. */
+@media (max-width: 639px), (pointer: coarse) and (max-height: 500px) {
+  main {
+    --scroll-unit: 0.24svh;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html:has(.workspace canvas):not(:has(.workspace [data-static])) {
+      scroll-snap-type: y mandatory;
+    }
+    main::before {
+      content: "";
+      position: absolute;
+      top: 0;
+    }
+    main::before,
+    main > div[id] {
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+  }
+}
 #closer {
   position: absolute;
-  top: 165svh;
+  top: calc(165 * var(--scroll-unit));
 }
 #activity {
   position: absolute;
-  top: 354svh;
+  top: calc(354 * var(--scroll-unit));
 }
 #projects {
   position: absolute;
-  top: 550svh;
+  top: calc(550 * var(--scroll-unit));
 }
 #freelancing {
   position: absolute;
-  top: 750svh;
+  top: calc(750 * var(--scroll-unit));
 }
 #tech-stack {
   position: absolute;
-  top: 950svh;
+  top: calc(950 * var(--scroll-unit));
 }
 #beyond {
   position: absolute;
-  top: 1150svh;
+  top: calc(1150 * var(--scroll-unit));
 }
 #lessons {
   position: absolute;
-  top: 1350svh;
+  top: calc(1350 * var(--scroll-unit));
 }
 #goals {
   position: absolute;
-  top: 1575svh;
+  top: calc(1575 * var(--scroll-unit));
 }
 #closing {
   position: absolute;
@@ -576,8 +601,8 @@ h2 {
     scroll-behavior: auto;
   }
 }
-main:has(canvas:not([data-ready])),
-main:has(canvas[data-static]) {
+/* Loading keeps the same scroll track. Only the static fallback uses a list. */
+main:has(.workspace [data-static]) {
   height: auto;
   .hero {
     height: auto;
@@ -619,8 +644,7 @@ main:has(canvas[data-static]) {
   }
 }
 @media (max-aspect-ratio: 6/5) {
-  main:has(canvas:not([data-ready])),
-  main:has(canvas[data-static]) {
+  main:has(.workspace [data-static]) {
     .intro {
       top: 14svh;
     }
@@ -1031,6 +1055,7 @@ main:has(canvas[data-static]) {
 /* The plume is pinned to the projected rim. Only the wisps animate at rest. */
 .steam {
   position: absolute;
+  z-index: 1;
   pointer-events: none;
   transform: translate(-50%, -100%);
   overflow: visible;
