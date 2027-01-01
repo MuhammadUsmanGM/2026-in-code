@@ -18,4 +18,4 @@ I used [Snowflake SQL](snowflake/archive.sql) to combine 365 days of GitHub acti
 
 ## Ask about 2026
 
-The terminal on the 3D monitor answers questions about my projects, freelance work and lessons from the year. It uses Gemini 3.1 Flash-Lite with Gemini 3.5 Flash-Lite as a fallback. For activity questions, it uses the same [Snowflake results](app/snowflake.json) as the chart.
+The terminal on the 3D monitor answers questions about my projects, freelance work and lessons from the year. The conversation clears on refresh. Follow-up questions include up to three previous exchanges. It uses Gemini 3.1 Flash-Lite with Gemini 3.5 Flash-Lite as a fallback. For activity questions, it uses the same [Snowflake results](app/snowflake.json) as the chart.

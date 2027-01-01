@@ -1,3 +1,4 @@
+import { recentHistory } from "../../chat-history";
 import { archiveContext } from "./context";
 
 const primary = "gemini-3.1-flash-lite";
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
 
   if (!request.headers.get("content-type")?.startsWith("application/json"))
     return fail(415, "content_type");
-  if (Number(request.headers.get("content-length")) > 2048)
+  if (Number(request.headers.get("content-length")) > 12288)
     return fail(413, "size_limit");
 
   const body = await request.json().catch(() => null);
@@ -38,9 +39,21 @@ export async function POST(request: Request) {
   if (recent.length >= 10) return fail(429, "local_rate_limit");
   recent.push(now);
 
+  const history = recentHistory(body.history);
+  // Include the previous topic for short follow-ups such as "How many?".
+  const topic =
+    question.length < 60 && history.length
+      ? history[history.length - 1].question + " " + question
+      : question;
   const payload = JSON.stringify({
-    systemInstruction: { parts: [{ text: archiveContext(question) }] },
-    contents: [{ role: "user", parts: [{ text: question }] }],
+    systemInstruction: { parts: [{ text: archiveContext(topic) }] },
+    contents: [
+      ...history.flatMap((turn) => [
+        { role: "user", parts: [{ text: turn.question }] },
+        { role: "model", parts: [{ text: turn.answer }] },
+      ]),
+      { role: "user", parts: [{ text: question }] },
+    ],
     generationConfig: {
       thinkingConfig: { thinkingLevel: "MINIMAL" },
       maxOutputTokens: 128,

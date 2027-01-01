@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { recentHistory, type Exchange } from "./chat-history";
+import { useLayoutEffect, useRef, useState } from "react";
 import styles from "./terminal.module.css";
 
 const prompts = [
@@ -10,39 +11,56 @@ const prompts = [
 ];
 
 export default function Terminal() {
-  const answers = useRef(new Map<string, string>());
-  const [question, setQuestion] = useState("");
-  const [reply, setReply] = useState("");
-  const [reused, setReused] = useState(false);
-  const [pending, setPending] = useState(false);
+  const log = useRef<HTMLDivElement>(null);
+  const follow = useRef(true);
+  const [turns, setTurns] = useState<(Exchange & { failed?: boolean })[]>([]);
+  const [examples, setExamples] = useState(true);
+  const [pending, setPending] = useState("");
+  const suggestions = useRef(new Map<string, string>());
+
+  useLayoutEffect(() => {
+    const el = log.current!;
+    const scroll = () => {
+      if (follow.current) el.scrollTop = el.scrollHeight;
+    };
+    scroll();
+    // The visible area changes as the phone keyboard opens and closes.
+    const observer = new ResizeObserver(scroll);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [turns, pending, examples]);
 
   async function ask(value: string) {
-    const text = value.trim();
-    if (!text || pending) return;
-    setQuestion(text);
-    const cached = answers.current.get(text);
-    setReused(Boolean(cached));
-    if (cached) return setReply(cached);
-    setPending(true);
-    setReply("");
+    const question = value.trim();
+    if (!question || pending) return;
+    follow.current = true;
+    setExamples(false);
+    function append(answer: string, failed = false) {
+      setTurns((previous) => [...previous, { question, answer, failed }]);
+    }
+    // Only fixed, standalone examples are safe to reuse across contexts.
+    const cached = suggestions.current.get(question);
+    if (cached) return append(cached);
+    setPending(question);
+    const history = recentHistory(turns.filter((turn) => !turn.failed));
     try {
       const res = await fetch("/api/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: text }),
+        body: JSON.stringify({ question, history }),
       });
       if (res.status === 429)
-        return setReply("Question limit reached. Try again later.");
+        return append("Question limit reached. Try again later.", true);
       if (res.status === 503)
-        return setReply("The archive terminal isn't connected yet.");
+        return append("The archive terminal isn't connected yet.", true);
       if (!res.ok) throw new Error();
       const { answer } = await res.json();
-      answers.current.set(text, answer);
-      setReply(answer);
+      if (prompts.includes(question)) suggestions.current.set(question, answer);
+      append(answer);
     } catch {
-      setReply("Couldn't reach Gemini. Please try again.");
+      append("Couldn't reach Gemini. Please try again.", true);
     } finally {
-      setPending(false);
+      setPending("");
     }
   }
 
@@ -66,8 +84,31 @@ export default function Terminal() {
         <div className={styles.notice}>
           Powered by Google Gemini. Please leave out personal details.
         </div>
-        <div className={styles.log}>
-          {!question &&
+        <div
+          ref={log}
+          className={styles.log}
+          role="log"
+          aria-label="Conversation"
+          tabIndex={0}
+          onScroll={(event) => {
+            const el = event.currentTarget;
+            follow.current =
+              el.scrollHeight - el.scrollTop - el.clientHeight < 24;
+          }}
+        >
+          {turns.map((turn, index) => (
+            <div className={styles.output} key={index}>
+              <div className={styles.question}>{turn.question}</div>
+              {turn.answer}
+            </div>
+          ))}
+          {pending && (
+            <div className={styles.output}>
+              <div className={styles.question}>{pending}</div>
+              Reading the archive…
+            </div>
+          )}
+          {examples &&
             prompts.map((prompt) => (
               <button
                 key={prompt}
@@ -77,15 +118,6 @@ export default function Terminal() {
                 {prompt}
               </button>
             ))}
-          <div role="status" className={styles.output}>
-            {question && <div className={styles.question}>{question}</div>}
-            {pending ? "Reading the archive…" : reply}
-            {reused && (
-              <div className={styles.notice}>
-                Saved answer from this session
-              </div>
-            )}
-          </div>
         </div>
         <form
           onSubmit={(event) => {
@@ -103,26 +135,28 @@ export default function Terminal() {
           <input
             name="question"
             aria-label="Ask about 2026"
-            placeholder={question ? "Ask another question" : "Type a question"}
+            placeholder={
+              turns.length ? "Ask another question" : "Type a question"
+            }
             maxLength={200}
             autoComplete="off"
             required
-            disabled={pending}
+            disabled={!!pending}
           />
-          <button aria-label="Send question" disabled={pending}>
+          <button aria-label="Send question" disabled={!!pending}>
             ↵
           </button>
         </form>
-        {question && (
+        {turns.length > 0 && (
           <button
             className={styles.reset}
-            disabled={pending}
+            disabled={!!pending}
             onClick={() => {
-              setQuestion("");
-              setReply("");
+              follow.current = true;
+              setExamples(!examples);
             }}
           >
-            Show examples
+            {examples ? "Hide examples" : "Show examples"}
           </button>
         )}
       </div>

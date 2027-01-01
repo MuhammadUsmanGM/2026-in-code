@@ -99,9 +99,14 @@
 .output {
   overflow-wrap: anywhere;
 }
+.output + .output {
+  margin-top: 16px;
+  border-top: 1px solid #ffffff1c;
+  padding-top: 16px;
+}
 .question {
   color: #ffbf46;
-  margin-bottom: 12px;
+  margin-bottom: 6px;
 }
 .window form {
   border-radius: 9px;
@@ -165,10 +170,18 @@
 .hint span {
   color: #ffb324;
 }
+.log {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #ffb324 transparent;
+  padding-right: 6px;
+}
+.window:not([data-monitor]) .log {
+  max-height: 45dvh;
+}
 .window[data-monitor] .log {
   min-height: 0;
   flex: 1;
-  overflow-y: auto;
 }
 .window[data-monitor] .prompt {
   min-height: max(44px, 10cqh);
