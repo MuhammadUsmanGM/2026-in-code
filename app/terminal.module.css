@@ -99,6 +99,14 @@
 .output {
   overflow-wrap: anywhere;
 }
+.output a {
+  color: #ffbf46;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.output a:is(:hover, :focus-visible) {
+  color: #fff9ef;
+}
 .output + .output {
   margin-top: 16px;
   border-top: 1px solid #ffffff1c;

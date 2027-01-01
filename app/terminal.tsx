@@ -10,6 +10,40 @@ const prompts = [
   "What will change in 2027?",
 ];
 
+function Reply({ text }: { text: string }) {
+  const links =
+    /\[([^\]\n]+)\]\((https?:\/\/(?:[^\s<>()]|\([^\s<>()]*\))+)\)|\b(?:https?:\/\/|www\.)[^\s<>"'`]+/gi;
+  const parts = [];
+  let start = 0;
+  for (const match of text.matchAll(links)) {
+    const [raw, label, destination] = match;
+    // Leave sentence punctuation outside bare URLs, preserving paired parentheses.
+    let url = destination ?? raw.replace(/[.,;:!?\]}]+$/, "");
+    while (url.endsWith(")") && url.split(")").length > url.split("(").length)
+      url = url.slice(0, -1);
+    const href = /^www\./i.test(url) ? "https://" + url : url;
+    if (!URL.canParse(href)) continue;
+    parts.push(
+      text.slice(start, match.index),
+      <a
+        key={match.index}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {label ?? url}
+      </a>,
+    );
+    start = match.index + (destination ? raw.length : url.length);
+  }
+  return (
+    <>
+      {parts}
+      {text.slice(start)}
+    </>
+  );
+}
+
 export default function Terminal() {
   const log = useRef<HTMLDivElement>(null);
   const follow = useRef(true);
@@ -99,7 +133,7 @@ export default function Terminal() {
           {turns.map((turn, index) => (
             <div className={styles.output} key={index}>
               <div className={styles.question}>{turn.question}</div>
-              {turn.answer}
+              <Reply text={turn.answer} />
             </div>
           ))}
           {pending && (
