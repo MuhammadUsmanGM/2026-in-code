@@ -35,7 +35,7 @@ main {
   --pad: clamp(24px, 5vw, 100px);
   position: sticky;
   top: 0;
-  height: 100svh;
+  height: 100dvh;
   overflow: hidden;
   background: radial-gradient(
     ellipse at 34% 41%,
@@ -289,8 +289,16 @@ h2 {
     --scroll-unit: 0.24svh;
   }
   @media (prefers-reduced-motion: no-preference) {
-    html:has(.workspace canvas):not(:has(.workspace [data-static])) {
+    /* Let swipes move the camera track without scrolling the browser page. */
+    .archive-scroll:has(.workspace canvas):not(:has(.workspace [data-static])) {
+      position: fixed;
+      inset: 0;
+      height: 100dvh;
+      overflow-y: auto;
+      overscroll-behavior-y: none;
+      scroll-behavior: smooth;
       scroll-snap-type: y mandatory;
+      scrollbar-width: none;
     }
     main::before {
       content: "";

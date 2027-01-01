@@ -130,6 +130,7 @@ export function mount(canvas: HTMLCanvasElement) {
   const point = new T.Vector3();
   const hero = canvas.closest<HTMLElement>(".hero")!;
   const track = hero.parentElement!;
+  const scroller = track.parentElement!;
   const steam = hero.querySelector<SVGSVGElement>(".steam")!;
   const target = new T.Vector3();
   const offset = new T.Vector3();
@@ -150,10 +151,7 @@ export function mount(canvas: HTMLCanvasElement) {
       : 12.55 *
         clamp(
           -track.getBoundingClientRect().top /
-            Math.max(
-              1,
-              track.offsetHeight - Math.max(height, window.innerHeight),
-            ),
+            Math.max(1, track.offsetHeight - hero.offsetHeight),
           0,
           1,
         );
@@ -539,6 +537,7 @@ export function mount(canvas: HTMLCanvasElement) {
   reduced.addEventListener("change", reset);
   window.addEventListener("pointermove", move);
   window.addEventListener("scroll", requestDraw);
+  scroller.addEventListener("scroll", requestDraw);
   window.addEventListener("resize", requestDraw);
   document.addEventListener("pointerleave", reset);
   renderer.shadowMap.needsUpdate = true;
@@ -553,6 +552,7 @@ export function mount(canvas: HTMLCanvasElement) {
     reduced.removeEventListener("change", reset);
     window.removeEventListener("pointermove", move);
     window.removeEventListener("scroll", requestDraw);
+    scroller.removeEventListener("scroll", requestDraw);
     window.removeEventListener("resize", requestDraw);
     document.removeEventListener("pointerleave", reset);
     release(scene);

@@ -30,7 +30,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${GeistSans.variable} ${GeistMono.variable} antialiased`}
     >
-      <body>{children}</body>
+      <body>
+        <div className="archive-scroll">{children}</div>
+      </body>
     </html>
   );
 }
