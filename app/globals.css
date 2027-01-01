@@ -20,12 +20,14 @@
 html {
   scroll-behavior: smooth;
 }
-@media (min-width: 640px) and (pointer: fine) {
-  html::-webkit-scrollbar {
+@media (min-width: 640px) {
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
     width: 4px;
     background: var(--paper);
   }
-  html::-webkit-scrollbar-thumb {
+  html::-webkit-scrollbar-thumb,
+  body::-webkit-scrollbar-thumb {
     background: var(--amber);
     border-radius: 4px;
   }
