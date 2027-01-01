@@ -242,13 +242,16 @@ export default function Home() {
               </li>
             ))}
           </ul>
-          <Terminal />
         </footer>
+        <Terminal />
         <a className="explore" href="#closer">
           <span>↓</span> Scroll to explore
         </a>
         <a className="explore next" href="#activity">
           <span>↓</span> GitHub activity
+        </a>
+        <a className="explore to-insights" href="#monthly">
+          <span>↓</span> Snowflake insights
         </a>
         <a className="explore to-projects" href="#projects">
           <span>↓</span> Open source projects
@@ -271,12 +274,13 @@ export default function Home() {
         <a className="explore to-closing" href="#closing">
           <span>↓</span> Closing note
         </a>
-        <a className="explore back" href="#overview">
-          <span>↑</span> Back to overview
+        <a className="explore to-chat" href="#chat">
+          <span>↓</span> Ask about 2026
         </a>
       </section>
       <div id="closer" />
       <div id="activity" />
+      <div id="monthly" />
       <div id="projects" />
       <div id="freelancing" />
       <div id="tech-stack" />
@@ -284,6 +288,7 @@ export default function Home() {
       <div id="lessons" />
       <div id="goals" />
       <div id="closing" />
+      <div id="chat" />
     </main>
   );
 }

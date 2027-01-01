@@ -2,13 +2,11 @@
 
 import { useState, type ReactNode } from "react";
 import months from "./snowflake.json";
-import monitor from "./terminal.module.css";
 import styles from "./insights.module.css";
 
 const highest = Math.max(...months.map((m) => m.total));
 
 export default function Insights({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false);
   const [events, setEvents] = useState(false);
   const [index, select] = useState(
     months.findIndex((m) => m.total === highest),
@@ -20,23 +18,10 @@ export default function Insights({ children }: { children: ReactNode }) {
     <>
       <section className="chapter activity" aria-labelledby="github-year">
         {children}
-        <button
-          className={monitor.launch + " " + styles.launch}
-          aria-expanded={open}
-          aria-controls="insights"
-          onClick={() => {
-            setOpen(!open);
-            setEvents(false);
-          }}
-        >
-          <span aria-hidden>▥</span>{" "}
-          {open ? "Explore contributions" : "Explore insights"}
-        </button>
       </section>
       <section
         id="insights"
         className={styles.screen}
-        hidden={!open}
         aria-label="GitHub insights for 2026"
       >
         <div className={styles.content}>

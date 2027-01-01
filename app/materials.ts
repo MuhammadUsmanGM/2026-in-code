@@ -48,7 +48,7 @@ export function oak() {
   return map;
 }
 
-export function monitor() {
+export function monitor(chat = false) {
   return paint(1024, 560, (c) => {
     const g = c.createLinearGradient(0, 0, 245, 610);
     g.addColorStop(0, "#272627");
@@ -73,6 +73,19 @@ export function monitor() {
     c.fillStyle = "#ffb000";
     c.fillText(">", 68, 194);
     c.fillStyle = "#fff5e7";
+    if (chat) {
+      c.fillText("Ask about my year", 139, 194);
+      c.font = "42px monospace";
+      c.fillStyle = "#c7c4bf";
+      c.fillText("How did you land your first client?", 68, 290);
+      c.fillText("What will change in 2027?", 68, 358);
+      c.strokeStyle = "#ffffff55";
+      c.lineWidth = 3;
+      c.strokeRect(68, 412, 888, 98);
+      c.fillStyle = "#ffb000";
+      c.fillText("> Type a question", 105, 476);
+      return;
+    }
     c.fillText("ls ~/2026", 139, 194);
     c.font = "50px monospace";
     ["projects/", "articles/", "notes/", "goals/"].forEach((name, i) => {

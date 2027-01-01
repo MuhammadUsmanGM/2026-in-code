@@ -69,6 +69,10 @@ function sceneParts(scene: T.Scene) {
     monitor: scene.getObjectByName("Monitor")!,
     panel: scene.getObjectByName("Monitor panel")!,
     stand: scene.getObjectByName("Monitor stand")!,
+    preview: scene.getObjectByName("Chat preview") as T.Mesh<
+      T.PlaneGeometry,
+      T.MeshBasicMaterial
+    >,
     terminal: scene.getObjectByName("Terminal") as T.Mesh<
       T.PlaneGeometry,
       T.MeshBasicMaterial
@@ -134,17 +138,9 @@ export function mount(canvas: HTMLCanvasElement) {
   const hero = canvas.closest<HTMLElement>(".hero")!;
   const track = hero.parentElement!;
   const scroller = track.parentElement!;
-  const dialog = hero.querySelector<HTMLDialogElement>("#archive-terminal")!;
+  const chat = hero.querySelector<HTMLElement>("#archive-terminal")!;
   const insights = hero.querySelector<HTMLElement>("#insights")!;
-  let zoomTime = 0;
-  let zoomStart = 0;
-  let zoomFrom = 0;
   let restingHeight = 0;
-  function toggleScreen() {
-    zoomFrom = zoomTime;
-    zoomStart = performance.now();
-    requestDraw();
-  }
   const steam = hero.querySelector<SVGSVGElement>(".steam")!;
   const target = new T.Vector3();
   const offset = new T.Vector3();
@@ -152,7 +148,7 @@ export function mount(canvas: HTMLCanvasElement) {
   const { lerp, smoothstep, clamp } = T.MathUtils;
   let cameraEaseMs = 85;
   let lastDraw = 0;
-  let progress = -1;
+  let timeline = -1;
   let lastPose = -1;
   let parts = sceneParts(scene);
   let fullResolution = 1;
@@ -160,13 +156,25 @@ export function mount(canvas: HTMLCanvasElement) {
     frame = 0;
     if (context?.isContextLost()) return;
     canvas.toggleAttribute("data-static", reduced.matches);
-    // The monitor visit is independent of the chapter scroll position.
-    const destination = dialog.open && !reduced.matches ? 1 : 0;
-    const upright = width < 640 && restingHeight > width;
-    const elapsed = Math.max(0, now - zoomStart) / (upright ? 1250 : 1050);
-    zoomTime = reduced.matches
+    const portrait = width / height <= 1.2;
+    const goal = reduced.matches
       ? 0
-      : clamp(zoomFrom + (destination ? elapsed : -elapsed), 0, 1);
+      : 15.35 *
+        clamp(
+          -track.getBoundingClientRect().top /
+            Math.max(1, track.offsetHeight - hero.offsetHeight),
+          0,
+          1,
+        );
+    const dt = now - lastDraw > 250 ? 16 : Math.min(50, now - lastDraw);
+    if (timeline < 0 || reduced.matches || Math.abs(goal - timeline) < 0.0005)
+      timeline = goal;
+    else timeline = lerp(timeline, goal, 1 - Math.exp(-dt / cameraEaseMs));
+    // Hold the camera between #activity and #monthly while the screen changes.
+    const progress = Math.min(12.55, timeline - clamp(timeline - 2.48, 0, 1.4));
+    // The last scroll interval moves from the closing desk to the live chat.
+    const upright = width < 640 && restingHeight > width;
+    const zoomTime = clamp((timeline - 14.02) / 1.12, 0, 1);
     const zoom = smoothstep(zoomTime, 0, 1);
     // Raise the stand before the lower corner swings past the desk.
     // Driving both transforms from zoomTime also handles interrupted exits.
@@ -177,21 +185,13 @@ export function mount(canvas: HTMLCanvasElement) {
     parts.panel.rotation.z = (turnPanel * Math.PI) / 2;
     const ui = 1 - smoothstep(zoomTime, 0, 0.28);
     hero.style.setProperty("--desk-ui", String(ui));
-    dialog.toggleAttribute("data-monitor", !reduced.matches);
-    const portrait = width / height <= 1.2;
-    const goal = reduced.matches
-      ? 0
-      : 12.55 *
-        clamp(
-          -track.getBoundingClientRect().top /
-            Math.max(1, track.offsetHeight - hero.offsetHeight),
-          0,
-          1,
-        );
-    const dt = now - lastDraw > 250 ? 16 : Math.min(50, now - lastDraw);
-    if (progress < 0 || reduced.matches || Math.abs(goal - progress) < 0.0005)
-      progress = goal;
-    else progress = lerp(progress, goal, 1 - Math.exp(-dt / cameraEaseMs));
+    chat.toggleAttribute("data-monitor", !reduced.matches);
+    hero.toggleAttribute("data-chat", zoomTime >= 0.28);
+    chat.toggleAttribute("data-visible", zoomTime >= 0.78);
+    if (zoomTime < 0.78 && chat.contains(document.activeElement)) {
+      (document.activeElement as HTMLElement).blur();
+    }
+    const chart = smoothstep(timeline, 2.66, 3.34);
     const travel = smoothstep(progress, 0, 0.92);
     // Hold the notebook at the midpoint before rising to face the monitor.
     const screen = smoothstep(progress, 1.32, 2.29);
@@ -245,10 +245,13 @@ export function mount(canvas: HTMLCanvasElement) {
     }
     const stats =
       smoothstep(progress, 1.85, 2.2) * (1 - smoothstep(progress, 2.68, 2.97));
+    parts.terminal.visible = progress < 11.74;
     parts.terminal.material.color.setScalar(
-      (1 -
-        smoothstep(progress, 1.68, 1.84) +
-        smoothstep(progress, 11.74, 12.1)) *
+      1 - smoothstep(progress, 1.68, 1.84),
+    );
+    parts.preview.visible = !parts.terminal.visible;
+    parts.preview.material.color.setScalar(
+      smoothstep(progress, 11.74, 12.1) *
         (upright ? 1 - smoothstep(zoomTime, 0.12, 0.45) : 1),
     );
     parts.activity.material.opacity =
@@ -307,6 +310,7 @@ export function mount(canvas: HTMLCanvasElement) {
     hero.style.setProperty("--stats", String(stats));
     hero.toggleAttribute("data-close", progress > 0.67 && progress < 1.72);
     hero.toggleAttribute("data-monitor", progress >= 1.72 && progress < 3.12);
+    hero.toggleAttribute("data-insights", chart > 0 && progress < 3.12);
     hero.style.setProperty("--projects", String(projects));
     hero.toggleAttribute("data-drive", progress >= 3.12 && progress < 4.48);
     hero.style.setProperty("--freelance", String(freelance));
@@ -527,8 +531,7 @@ export function mount(canvas: HTMLCanvasElement) {
     );
     // Reduce fill cost during camera travel, then restore crisp ink at rest.
     const moving =
-      zoomTime !== destination ||
-      Math.abs(progress - goal) > 0.002 ||
+      Math.abs(timeline - goal) > 0.002 ||
       (travel < 1 && Math.abs(tx - px) + Math.abs(ty - py) > 0.003);
     const quality = moving
       ? Math.min(fullResolution, 1.35, 1280 / width)
@@ -536,10 +539,10 @@ export function mount(canvas: HTMLCanvasElement) {
     if (renderer.getPixelRatio() !== quality) renderer.setPixelRatio(quality);
     renderer.render(scene, camera);
     // Insights follow the existing GitHub shot. Only the terminal moves the camera.
-    const showInsights = stats > 0 && !reduced.matches;
-    const showTerminal = dialog.open && zoomTime >= 0.78;
+    const showInsights = chart > 0 && stats > 0 && !reduced.matches;
+    const showTerminal = zoomTime >= 0.78;
     if (showInsights || showTerminal) {
-      const panel = showInsights ? insights : dialog;
+      const panel = showInsights ? insights : chat;
       // Project the two corners of the front-facing screen into CSS pixels.
       const surface = showInsights ? parts.activity : parts.terminal;
       // A quarter-turn swaps which local corners sit at top left and bottom right.
@@ -569,13 +572,13 @@ export function mount(canvas: HTMLCanvasElement) {
         "--screen-opacity",
         String(
           showInsights
-            ? smoothstep(stats, 0.88, 1)
+            ? chart * smoothstep(stats, 0.88, 1)
             : smoothstep(zoomTime, 0.78, 0.98),
         ),
       );
     } else {
       insights.style.removeProperty("--screen-opacity");
-      dialog.style.removeProperty("--screen-opacity");
+      chat.style.removeProperty("--screen-opacity");
     }
     // Project two points above the coffee so the steam follows parallax and resizing.
     const vapor = (1 - smoothstep(progress, 0, 0.28) + lessons + pullback) * ui;
@@ -596,7 +599,7 @@ export function mount(canvas: HTMLCanvasElement) {
       steam.style.opacity = String(vapor);
     }
     if (!canvas.dataset.ready) canvas.dataset.ready = "true";
-    if (progress !== goal || moving) requestDraw();
+    if (timeline !== goal || moving) requestDraw();
   }
   function requestDraw() {
     if (!frame) frame = requestAnimationFrame(draw);
@@ -605,7 +608,8 @@ export function mount(canvas: HTMLCanvasElement) {
     // The shorter phone track needs more damping during and after a swipe.
     cameraEaseMs = scroller.clientHeight < track.offsetHeight ? 145 : 85;
     // Some phone keyboards resize the layout viewport as well as the visible area.
-    if (!dialog.open || width !== canvas.clientWidth) restingHeight = canvas.clientHeight;
+    if (!chat.hasAttribute("data-visible") || width !== canvas.clientWidth)
+      restingHeight = canvas.clientHeight;
     width = canvas.clientWidth;
     height = canvas.clientHeight;
     fullResolution = Math.min(Math.max(devicePixelRatio, 1.4), 2, 2500 / width);
@@ -621,7 +625,7 @@ export function mount(canvas: HTMLCanvasElement) {
     requestDraw();
   }
   function move(e: PointerEvent) {
-    if (e.pointerType !== "mouse" || reduced.matches || progress >= 0.92)
+    if (e.pointerType !== "mouse" || reduced.matches || timeline >= 0.92)
       return;
     tx = e.clientX / width - 0.5;
     ty = e.clientY / height - 0.5;
@@ -629,11 +633,11 @@ export function mount(canvas: HTMLCanvasElement) {
   }
   function reset() {
     tx = ty = 0;
-    if (reduced.matches) progress = 0;
+    if (reduced.matches) timeline = 0;
     requestDraw();
   }
   function lost() {
-    dialog.removeAttribute("data-monitor");
+    chat.removeAttribute("data-monitor");
     canvas.dataset.static = "";
     delete canvas.dataset.ready;
     steam.style.display = "none";
@@ -642,11 +646,11 @@ export function mount(canvas: HTMLCanvasElement) {
   }
   canvas.addEventListener("webglcontextlost", lost);
   canvas.addEventListener("webglcontextrestored", change);
-  const screenObserver = new MutationObserver(toggleScreen);
-  screenObserver.observe(dialog, {
-    attributes: true,
-    attributeFilter: ["open"],
-  });
+  function escapeChat(event: KeyboardEvent) {
+    if (event.key === "Escape" && chat.hasAttribute("data-visible"))
+      document.getElementById("closing")?.scrollIntoView();
+  }
+  window.addEventListener("keydown", escapeChat);
   window.visualViewport?.addEventListener("resize", requestDraw);
   window.visualViewport?.addEventListener("scroll", requestDraw);
   const observer = new ResizeObserver(resize);
@@ -664,7 +668,7 @@ export function mount(canvas: HTMLCanvasElement) {
     loading.onLoad = () => {};
     cancelAnimationFrame(frame);
     observer.disconnect();
-    screenObserver.disconnect();
+    window.removeEventListener("keydown", escapeChat);
     window.visualViewport?.removeEventListener("resize", requestDraw);
     window.visualViewport?.removeEventListener("scroll", requestDraw);
     canvas.removeEventListener("webglcontextlost", lost);

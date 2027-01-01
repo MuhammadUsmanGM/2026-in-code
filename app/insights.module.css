@@ -10,7 +10,7 @@
   color: #fff9ef;
   background: linear-gradient(125deg, #232326, #141417);
 }
-:global(.hero[data-monitor]) .screen {
+:global(.hero[data-insights]) .screen {
   visibility: visible;
 }
 :global(main:has(.workspace [data-static])) .screen {
@@ -105,21 +105,4 @@
 .events span {
   display: inline-block;
   width: 24cqw;
-}
-@media (max-aspect-ratio: 6/5) {
-  .launch {
-    font-size: 12px;
-    min-height: 36px;
-    margin-top: 6px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .screen:not([hidden]) {
-    animation: reveal 200ms ease-out;
-  }
-  @keyframes reveal {
-    from {
-      opacity: 0;
-    }
-  }
 }

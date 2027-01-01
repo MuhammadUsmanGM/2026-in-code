@@ -192,6 +192,13 @@ export function makeDesk(dark: boolean, loader: T.TextureLoader) {
   );
   glass.castShadow = false;
   glass.name = "Terminal";
+  const preview = glass.clone();
+  preview.material = new T.MeshBasicMaterial({
+    map: monitor(true),
+    toneMapped: false,
+  });
+  preview.name = "Chat preview";
+  panel.add(preview);
   const activity = mesh(
     panel,
     glass.geometry,

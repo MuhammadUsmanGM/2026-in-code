@@ -1,29 +1,13 @@
-.launch,
 .window {
   font:
     500 14px/1.5 var(--font-geist-mono),
     monospace;
   letter-spacing: -0.025em;
 }
-.launch {
-  display: flex;
-  align-items: center;
-  gap: 0.7em;
-  margin-top: 0.65em;
-  min-height: 44px;
-  padding: 0 1.1em;
-  background: #202124;
-  color: #fff9f0;
-  border: 1px solid #ffffff36;
-  border-radius: 10px;
-  cursor: pointer;
-}
-.launch:hover,
 .window button:hover {
   text-decoration: none;
   color: #ffb324;
 }
-.launch span,
 .window form span {
   font-size: 1.15em;
   font-weight: 800;
@@ -31,19 +15,20 @@
 }
 .window {
   width: min(32rem, 92vw);
-  max-height: 88dvh;
+  display: none;
   margin: auto;
   background: #18191c;
   color: #faf4ec;
   border-radius: 18px;
   border: 1px solid #ffffff30;
   box-shadow: 0 24px 90px #0006;
-  overscroll-behavior: contain;
   color-scheme: dark;
 }
-.window::backdrop {
-  background: #09090eb0;
-  backdrop-filter: blur(5px);
+:global(main:has(.workspace [data-static])) .window {
+  display: block;
+}
+:global(main:has(.workspace [data-static])) .bar a:last-child {
+  display: none;
 }
 .window button {
   cursor: pointer;
@@ -66,12 +51,21 @@
   justify-content: space-between;
   color: #ffb324;
 }
-.bar button,
 .window form button {
   width: 44px;
   font-size: 22px;
 }
-.bar button {
+.bar a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  margin-left: auto;
+  font-size: 13px;
+}
+.bar a:last-child {
+  margin: 0;
+  width: 36px;
+  font-size: 22px;
   color: #eee;
 }
 .body {
@@ -132,29 +126,8 @@
   color: #c8c6c3;
   font-size: 13px;
 }
-@media (max-height: 500px) and (orientation: landscape) {
-  .launch {
-    margin-top: 0;
-    min-height: 36px;
-    font-size: 12px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .window[open]:not([data-monitor]) {
-    animation: open-terminal 200ms ease-out;
-  }
-  @keyframes open-terminal {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-  }
-}
-
-/* The static archive keeps the standalone dialog. In 3D its bounds come
-   from the monitor mesh and its transparent backdrop blocks desk gestures. */
 .window[data-monitor] {
-  position: fixed;
+  position: absolute;
   inset: var(--screen-y, 0) auto auto var(--screen-x, 0);
   width: var(--screen-width, 100%);
   height: var(--screen-height, 100%);
@@ -169,13 +142,9 @@
   font-size: clamp(14px, 1.15vw, 20px);
   container-type: size;
 }
-.window[data-monitor][open] {
+.window[data-monitor][data-visible] {
   display: flex;
   flex-direction: column;
-}
-.window[data-monitor]::backdrop {
-  background: transparent;
-  backdrop-filter: none;
 }
 .window[data-monitor] .bar {
   padding-inline: clamp(16px, 4cqw, 50px) 8px;
@@ -200,7 +169,6 @@
   min-height: 0;
   flex: 1;
   overflow-y: auto;
-  overscroll-behavior: contain;
 }
 .window[data-monitor] .prompt {
   min-height: max(44px, 10cqh);

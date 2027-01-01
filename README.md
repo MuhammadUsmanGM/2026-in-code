@@ -12,7 +12,7 @@ I built the site with Next.js, React, TypeScript, and Three.js. It follows your 
 
 ## GitHub activity and Snowflake insights
 
-The monitor shows my [2026 GitHub contribution calendar](app/github-2026.json). **Explore insights** compares monthly contributions, active days, weekend activity and peak days alongside project launches and DEV posts.
+The monitor shows my [2026 GitHub contribution calendar](app/github-2026.json). Scroll once more to see the Snowflake chart. It compares monthly contributions, active days, weekend activity and peak days alongside project launches and DEV posts.
 
 I used [Snowflake SQL](snowflake/archive.sql) to combine 365 days of GitHub activity with six repository creation dates, five DEV posts and the month I landed my first client. Grouping each source by month keeps multiple milestones from inflating contribution counts.
 

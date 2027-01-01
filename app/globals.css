@@ -28,7 +28,7 @@ body {
 main {
   position: relative;
   --scroll-unit: 1svh;
-  height: calc(100dvh + 1793 * var(--scroll-unit));
+  height: calc(100dvh + 2193 * var(--scroll-unit));
 }
 .hero {
   --reading: max(var(--beyond, 0), var(--lessons, 0), var(--goals, 0));
@@ -240,6 +240,7 @@ h2 {
   transition: transform 0.35s;
 }
 .next,
+.to-insights,
 .to-projects,
 .to-calendar,
 .to-stack,
@@ -247,7 +248,7 @@ h2 {
 .to-lessons,
 .to-goals,
 .to-closing,
-.back,
+.to-chat,
 .hero:is(
     [data-close],
     [data-monitor],
@@ -262,7 +263,7 @@ h2 {
   .explore[href="#closer"] {
   display: none;
 }
-.hero[data-closing] .back,
+.hero[data-closing] .to-chat,
 .hero[data-lamp] .to-closing,
 .hero[data-coffee] .to-goals,
 .hero[data-beyond] .to-lessons,
@@ -270,7 +271,8 @@ h2 {
 .hero[data-calendar] .to-stack,
 .hero[data-drive] .to-calendar,
 .hero[data-close] .next,
-.hero[data-monitor] .to-projects {
+.hero[data-monitor]:not([data-insights]) .to-insights,
+.hero[data-insights] .to-projects {
   display: flex;
 }
 .workspace {
@@ -300,9 +302,6 @@ h2 {
       scroll-behavior: smooth;
       scroll-snap-type: y mandatory;
       scrollbar-width: none;
-      &:has(dialog[data-screen][open]) {
-        overflow-y: hidden;
-      }
     }
     main::before {
       content: "";
@@ -327,31 +326,39 @@ h2 {
   position: absolute;
   top: calc(354 * var(--scroll-unit));
 }
-#projects {
+#monthly {
   position: absolute;
-  top: calc(550 * var(--scroll-unit));
+  top: calc(554 * var(--scroll-unit));
 }
-#freelancing {
+#projects {
   position: absolute;
   top: calc(750 * var(--scroll-unit));
 }
-#tech-stack {
+#freelancing {
   position: absolute;
   top: calc(950 * var(--scroll-unit));
 }
-#beyond {
+#tech-stack {
   position: absolute;
   top: calc(1150 * var(--scroll-unit));
 }
-#lessons {
+#beyond {
   position: absolute;
   top: calc(1350 * var(--scroll-unit));
 }
+#lessons {
+  position: absolute;
+  top: calc(1550 * var(--scroll-unit));
+}
 #goals {
   position: absolute;
-  top: calc(1575 * var(--scroll-unit));
+  top: calc(1775 * var(--scroll-unit));
 }
 #closing {
+  position: absolute;
+  top: calc(1993 * var(--scroll-unit));
+}
+#chat {
   position: absolute;
   bottom: 0;
 }
@@ -489,6 +496,7 @@ h2 {
   opacity: var(--story);
 }
 .activity,
+.hero[data-monitor] .to-insights,
 .hero[data-monitor] .to-projects {
   opacity: calc(var(--stats, 0) * var(--desk-ui, 1));
 }
@@ -642,10 +650,11 @@ main:has(.workspace [data-static]) {
     padding: 10svh var(--pad);
     width: min(100%, 750px);
   }
-  .activity:not(:has([aria-expanded="true"])) svg {
+  .activity svg {
     display: block;
   }
   .explore,
+  #chat,
   #closing,
   #goals,
   #lessons,
@@ -653,6 +662,7 @@ main:has(.workspace [data-static]) {
   #tech-stack,
   #freelancing,
   #projects,
+  #monthly,
   #activity,
   #closer {
     display: none;
@@ -1013,7 +1023,7 @@ main:has(.workspace [data-static]) {
 }
 
 .closing,
-.hero[data-closing] .back {
+.hero[data-closing] .to-chat {
   opacity: calc(var(--closing, 0) * var(--desk-ui, 1));
 }
 .hero:not([data-closing]):has(canvas[data-ready]:not([data-static])) .closing {
@@ -1126,8 +1136,6 @@ main:has(.workspace [data-static]) {
   }
 }
 
-
-/* Keep the closing camera position while the monitor owns keyboard focus. */
-html:has(dialog[data-screen][open]) {
-  overflow: hidden;
+.hero[data-chat] :is(header, .closing, .to-chat) {
+  visibility: hidden;
 }
