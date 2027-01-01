@@ -14,6 +14,7 @@ export default function Terminal() {
   const answers = useRef(new Map<string, string>());
   const [question, setQuestion] = useState("");
   const [reply, setReply] = useState("");
+  const [reused, setReused] = useState(false);
   const [pending, setPending] = useState(false);
 
   async function ask(value: string) {
@@ -21,6 +22,7 @@ export default function Terminal() {
     if (!text || pending) return;
     setQuestion(text);
     const cached = answers.current.get(text);
+    setReused(Boolean(cached));
     if (cached) return setReply(cached);
     setPending(true);
     setReply("");
@@ -90,6 +92,11 @@ export default function Terminal() {
             <div role="status" className={styles.output}>
               {question && <div className={styles.question}>{question}</div>}
               {pending ? "Reading the archive…" : reply}
+              {reused && (
+                <div className={styles.notice}>
+                  Saved answer from this session
+                </div>
+              )}
             </div>
           </div>
           <form

@@ -2,41 +2,13 @@ import { calendar, stats } from "./activity";
 import Desk from "./desk";
 import Terminal from "./terminal";
 
-const articles = [
-  [
-    "code-stick · Offline AI on a USB drive",
-    "https://dev.to/muhammadusmangm/i-built-a-usb-drive-that-runs-an-offline-ai-coding-agent-on-any-laptop-2al5",
-  ],
-  [
-    "VidX · A simpler way to use FFmpeg",
-    "https://dev.to/muhammadusmangm/i-built-a-cli-tool-so-i-never-have-to-write-ffmpeg-commands-again-4ec7",
-  ],
-  [
-    "Three AI articles · ORCID, 2025",
-    "https://orcid.org/0009-0006-9070-5160",
-  ],
-];
-
-const projects = [
-  // GitHub stars are a snapshot for the archive.
-  [
-    "claude-code-best-practices",
-    "Claude Code Best Practices",
-    "A handbook of workflows, settings and plugins",
-    126,
-  ],
-  ["code-stick", "code-stick", "Offline AI coding agent on a USB drive", 66],
-  ["portableai", "portable-ai", "Offline chatbot for Windows and macOS"],
-  ["autonoma", "Autonoma", "Personal AI assistant for desktop tasks"],
-  ["FerrumDB", "FerrumDB", "Embedded key-value database in Rust"],
-  ["McpProbe", "MCPProbe", "CLI for testing MCP servers"],
-] as const;
-
-const profiles = [
-  ["GitHub", "https://github.com/MuhammadUsmanGM"],
-  ["LinkedIn", "https://www.linkedin.com/in/muhammadusmangm/"],
-  ["Portfolio", "https://muhammadusmangm.dev"],
-];
+import {
+  articles,
+  githubUrl,
+  portfolioUrl,
+  profiles,
+  projects,
+} from "./archive";
 
 function ProfileLinks() {
   return profiles.map(([name, url]) => (
@@ -51,7 +23,7 @@ export default function Home() {
     <main id="overview">
       <section className="hero" aria-label="2026 personal archive">
         <header>
-          <a className="name" href="https://muhammadusmangm.dev">
+          <a className="name" href={portfolioUrl}>
             Muhammad Usman
           </a>
           <nav className="desktop-links" aria-label="Profiles">
@@ -136,7 +108,7 @@ export default function Home() {
           <ul>
             {projects.map(([repo, name, description, stars]) => (
               <li key={repo}>
-                <a href={`https://github.com/MuhammadUsmanGM/${repo}`}>
+                <a href={`${githubUrl}/${repo}`}>
                   <strong>
                     {name}
                     {stars && (
