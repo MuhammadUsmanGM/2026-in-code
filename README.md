@@ -13,3 +13,7 @@ I built the site with Next.js, React, TypeScript, and Three.js. It follows your 
 ## GitHub activity
 
 The contribution graph uses a [saved copy of my 2026 GitHub calendar](app/github-2026.json). [app/activity.ts](app/activity.ts) calculates total contributions, active days, and the longest streak from that snapshot.
+
+## Ask about 2026
+
+The closing section includes a terminal powered by Google Gemini 3.1 Flash-Lite. It answers questions using a short summary of the archive and the GitHub statistics. Each request includes only the current question and that context. The terminal reuses identical answers while the page is open.

@@ -1,5 +1,6 @@
 import { calendar, stats } from "./activity";
 import Desk from "./desk";
+import Terminal from "./terminal";
 
 const articles = [
   [
@@ -268,6 +269,7 @@ export default function Home() {
               </li>
             ))}
           </ul>
+          <Terminal />
         </footer>
         <a className="explore" href="#closer">
           <span>↓</span> Scroll to explore

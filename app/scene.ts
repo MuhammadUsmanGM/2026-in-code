@@ -131,6 +131,15 @@ export function mount(canvas: HTMLCanvasElement) {
   const hero = canvas.closest<HTMLElement>(".hero")!;
   const track = hero.parentElement!;
   const scroller = track.parentElement!;
+  const dialog = hero.querySelector<HTMLDialogElement>("#archive-terminal")!;
+  let zoomTime = 0;
+  let zoomStart = 0;
+  let zoomFrom = 0;
+  function toggleTerminal() {
+    zoomFrom = zoomTime;
+    zoomStart = performance.now();
+    requestDraw();
+  }
   const steam = hero.querySelector<SVGSVGElement>(".steam")!;
   const target = new T.Vector3();
   const offset = new T.Vector3();
@@ -146,6 +155,16 @@ export function mount(canvas: HTMLCanvasElement) {
     frame = 0;
     if (context?.isContextLost()) return;
     canvas.toggleAttribute("data-static", reduced.matches);
+    // The monitor visit is independent of the chapter scroll position.
+    const destination = dialog.open && !reduced.matches ? 1 : 0;
+    const elapsed = Math.max(0, now - zoomStart) / 1050;
+    zoomTime = reduced.matches
+      ? 0
+      : clamp(zoomFrom + (destination ? elapsed : -elapsed), 0, 1);
+    const zoom = smoothstep(zoomTime, 0, 1);
+    const ui = 1 - smoothstep(zoomTime, 0, 0.28);
+    hero.style.setProperty("--desk-ui", String(ui));
+    dialog.toggleAttribute("data-monitor", !reduced.matches);
     const portrait = width / height <= 1.2;
     const goal = reduced.matches
       ? 0
@@ -374,6 +393,12 @@ export function mount(canvas: HTMLCanvasElement) {
     orbit.phi = lerp(orbit.phi, Math.PI / 2 - 0.56, pullback);
     orbit.radius *= Math.pow(13.66 / 6.8, pullback);
     target.lerp(point.set(0.3, 1.34, 0), pullback);
+    // Face the glass before revealing the interactive screen.
+    const facing = smoothstep(zoomTime, 0, 0.78);
+    orbit.theta = lerp(orbit.theta, parts.terminal.parent!.rotation.y, facing);
+    orbit.phi = lerp(orbit.phi, Math.PI / 2, facing);
+    orbit.radius *= Math.pow(5 / orbit.radius, zoom);
+    target.lerp(parts.terminal.getWorldPosition(point), zoom);
     camera.position.copy(target).add(offset.setFromSpherical(orbit));
     camera.lookAt(target);
     const endSpan = portrait
@@ -424,7 +449,18 @@ export function mount(canvas: HTMLCanvasElement) {
     const closingSpan = portrait
       ? Math.max(0.89, 1.98 * aspect)
       : Math.max(1.47, 0.98 * aspect);
-    const span = lerp(lampView, closingSpan, pullback);
+    const deskSpan = lerp(lampView, closingSpan, pullback);
+    const glass = parts.terminal.geometry.parameters;
+    const visible = window.visualViewport;
+    const viewHeight = Math.min(height, visible?.height ?? height);
+    const viewTop = visible?.offsetTop ?? 0;
+    const ratio = glass.width / glass.height;
+    // Crop the sides of the widescreen on phones instead of shrinking the text.
+    const screenHeight = portrait
+      ? Math.min(viewHeight * 0.76, Math.max(460, width * 1.3))
+      : Math.min(viewHeight * 0.76, (width * 0.89) / ratio);
+    const focusSpan = (width * glass.height) / (screenHeight * 5);
+    const span = deskSpan * Math.pow(focusSpan / deskSpan, zoom);
     const closingX = (portrait ? 0.5 : 0.68) - 0.038 / closingSpan;
     const closingY = portrait ? 0.51 : 0.53 - (0.19 * aspect) / closingSpan;
     const lampX = lerp(
@@ -452,8 +488,12 @@ export function mount(canvas: HTMLCanvasElement) {
       portrait ? 0.678 : 0.49,
       lamp,
     );
-    const centerX = lerp(lampX, closingX, pullback);
-    const centerY = lerp(lampY, closingY, pullback);
+    const centerX = lerp(lerp(lampX, closingX, pullback), 0.5, zoom);
+    const centerY = lerp(
+      lerp(lampY, closingY, pullback),
+      (viewTop + viewHeight / 2) / height,
+      zoom,
+    );
     camera.fov = T.MathUtils.radToDeg(2 * Math.atan(span / (2 * aspect)));
     camera.setViewOffset(
       width,
@@ -465,6 +505,7 @@ export function mount(canvas: HTMLCanvasElement) {
     );
     // Reduce fill cost during camera travel, then restore crisp ink at rest.
     const moving =
+      zoomTime !== destination ||
       Math.abs(progress - goal) > 0.002 ||
       (travel < 1 && Math.abs(tx - px) + Math.abs(ty - py) > 0.003);
     const quality = moving
@@ -472,8 +513,36 @@ export function mount(canvas: HTMLCanvasElement) {
       : fullResolution;
     if (renderer.getPixelRatio() !== quality) renderer.setPixelRatio(quality);
     renderer.render(scene, camera);
+    if (dialog.open && zoomTime >= 0.78) {
+      // Project the two corners of the front-facing screen into CSS pixels.
+      const { terminal } = parts;
+      terminal
+        .localToWorld(point.set(-glass.width / 2, glass.height / 2, 0))
+        .project(camera);
+      const x = Math.max(0, ((point.x + 1) * width) / 2);
+      const y = ((1 - point.y) * height) / 2;
+      terminal
+        .localToWorld(point.set(glass.width / 2, -glass.height / 2, 0))
+        .project(camera);
+      dialog.style.setProperty("--screen-x", x + "px");
+      dialog.style.setProperty("--screen-y", y + "px");
+      dialog.style.setProperty(
+        "--screen-width",
+        Math.min(width, ((1 + point.x) * width) / 2) - x + "px",
+      );
+      dialog.style.setProperty(
+        "--screen-height",
+        ((1 - point.y) * height) / 2 - y + "px",
+      );
+      dialog.style.setProperty(
+        "--screen-opacity",
+        String(smoothstep(zoomTime, 0.78, 0.98)),
+      );
+    } else {
+      dialog.style.removeProperty("--screen-opacity");
+    }
     // Project two points above the coffee so the steam follows parallax and resizing.
-    const vapor = 1 - smoothstep(progress, 0, 0.28) + lessons + pullback;
+    const vapor = (1 - smoothstep(progress, 0, 0.28) + lessons + pullback) * ui;
     steam.style.display = vapor > 0 ? "block" : "none";
     if (vapor > 0) {
       parts.mug.localToWorld(point.set(0, 0.69, 0)).project(camera);
@@ -526,6 +595,7 @@ export function mount(canvas: HTMLCanvasElement) {
     requestDraw();
   }
   function lost() {
+    dialog.removeAttribute("data-monitor");
     canvas.dataset.static = "";
     delete canvas.dataset.ready;
     steam.style.display = "none";
@@ -534,6 +604,13 @@ export function mount(canvas: HTMLCanvasElement) {
   }
   canvas.addEventListener("webglcontextlost", lost);
   canvas.addEventListener("webglcontextrestored", change);
+  const terminalObserver = new MutationObserver(toggleTerminal);
+  terminalObserver.observe(dialog, {
+    attributes: true,
+    attributeFilter: ["open"],
+  });
+  window.visualViewport?.addEventListener("resize", requestDraw);
+  window.visualViewport?.addEventListener("scroll", requestDraw);
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   theme.addEventListener("change", change);
@@ -549,6 +626,9 @@ export function mount(canvas: HTMLCanvasElement) {
     loading.onLoad = () => {};
     cancelAnimationFrame(frame);
     observer.disconnect();
+    terminalObserver.disconnect();
+    window.visualViewport?.removeEventListener("resize", requestDraw);
+    window.visualViewport?.removeEventListener("scroll", requestDraw);
     canvas.removeEventListener("webglcontextlost", lost);
     canvas.removeEventListener("webglcontextrestored", change);
     theme.removeEventListener("change", change);

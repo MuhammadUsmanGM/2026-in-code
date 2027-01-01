@@ -52,6 +52,7 @@ header,
   align-items: center;
 }
 header {
+  opacity: var(--desk-ui, 1);
   position: absolute;
   inset: 0 var(--pad) auto;
   height: 12%;
@@ -299,6 +300,9 @@ h2 {
       scroll-behavior: smooth;
       scroll-snap-type: y mandatory;
       scrollbar-width: none;
+      &:has(#archive-terminal[open]) {
+        overflow-y: hidden;
+      }
     }
     main::before {
       content: "";
@@ -1007,7 +1011,7 @@ main:has(.workspace [data-static]) {
 
 .closing,
 .hero[data-closing] .back {
-  opacity: var(--closing, 0);
+  opacity: calc(var(--closing, 0) * var(--desk-ui, 1));
 }
 .hero:not([data-closing]):has(canvas[data-ready]:not([data-static])) .closing {
   visibility: hidden;
@@ -1117,4 +1121,10 @@ main:has(.workspace [data-static]) {
     animation: none;
     opacity: 0.23;
   }
+}
+
+
+/* Keep the closing camera position while the monitor owns keyboard focus. */
+html:has(#archive-terminal[open]) {
+  overflow: hidden;
 }
